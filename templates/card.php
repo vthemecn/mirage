@@ -2,9 +2,16 @@
 global $post;
 $target = false ? 'target="_blank"' : '';
 $avatar = vt_get_custom_avatar_url($post->post_author);
+$post_id = $post->ID;
 
 // 获取主题URL常量
 $theme_url = defined('THEME_URL') ? THEME_URL : get_template_directory_uri();
+
+// 喜欢数量
+$like_counter = 0;
+$sql = "SELECT count(*) AS num FROM {$wpdb->prefix}vt_star WHERE object_id=%s AND type=%s";
+$res = $wpdb->get_row($wpdb->prepare($sql, [$post_id, 'like']), ARRAY_A );
+$like_counter = $res['num'];
 ?>
 <div class="vt-card-item">
     <div class="vt-card-thumbnail">
@@ -112,7 +119,7 @@ $theme_url = defined('THEME_URL') ? THEME_URL : get_template_directory_uri();
                 </span>
                 <span class="vt-user-post-stat-item">
                     <i class="fas fa-heart"></i>
-                    <?php echo get_post_meta(get_the_ID(), '_likes_count', true) ?: 0; ?> 
+                    <?=$like_counter?>
                 </span>
                 <span class="vt-user-post-stat-item">
                     <i class="fas fa-comment"></i>

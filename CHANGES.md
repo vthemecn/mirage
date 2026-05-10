@@ -2,6 +2,11 @@
 ====
 
 ### TODO
+- 提交 3.8.0
+
+### 3.8.0
+- feat PC端向下滑动时隐藏header，向上滑动时显示header
+- fix 修复 templates/card.php 喜欢计数错误
 
 ### 3.7.0
 - feat 增加拉黑用户功能

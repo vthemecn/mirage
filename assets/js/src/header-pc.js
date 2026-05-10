@@ -4,6 +4,47 @@ export default function () {
   pcSearch();
   nav();
   avatarShow();
+  initHeaderScrollBehavior();
+}
+
+
+/**
+ * PC端向下滑动时隐藏header，向上滑动时显示header
+ * 参考移动端实现，保持跨平台交互一致性
+ * 仅在body有sticky-header属性时启用
+ */
+function initHeaderScrollBehavior() {
+  // 只在sticky-header模式下启用
+  if (!document.body.hasAttribute('sticky-header')) return;
+  
+  const header = document.querySelector('.header.pc');
+  if (!header) return;
+
+  let lastScrollY = window.scrollY;
+  let ticking = false;
+
+  function updateHeader() {
+    const currentScrollY = window.scrollY;
+    
+    // 向下滑动且滚动距离超过50px时隐藏
+    if (currentScrollY > lastScrollY && currentScrollY > 50) {
+      header.classList.add('header-hidden');
+    } 
+    // 向上滑动时显示
+    else if (currentScrollY < lastScrollY) {
+      header.classList.remove('header-hidden');
+    }
+    
+    lastScrollY = currentScrollY;
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      window.requestAnimationFrame(updateHeader);
+      ticking = true;
+    }
+  }, { passive: true });
 }
 
 /* PC 端搜索 */
