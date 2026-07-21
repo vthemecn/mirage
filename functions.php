@@ -60,19 +60,7 @@ require_once THEME_DIR . "/inc/php-jwt/src/BeforeValidException.php";
 require_once THEME_DIR . "/inc/php-jwt/src/ExpiredException.php";
 require_once THEME_DIR . "/inc/php-jwt/src/SignatureInvalidException.php";
 
-require_once THEME_DIR . '/api/routes.php';
-
-
-/**
- * 判断是否启用了 captain 插件
- * captain plugin link: https://vtheme.cn/captain
- */
-function is_captain_active() {
-    if ( ! function_exists( 'is_plugin_active' ) ) {
-        require_once ABSPATH . 'wp-admin/includes/plugin.php';
-    }
-    return is_plugin_active( 'captain/captain.php' );
-}
+require_once THEME_DIR . '/api/_loader.php';
 
 
 /**
@@ -356,8 +344,6 @@ function v_generate_jwt_token($user_id, $expires_in = 86400) {
     }
 }
 
-
-
 function vt_truncate_comment_content($content, $length = 100) {
     $safe = wp_kses_post($content);
     if (mb_strlen($safe, 'UTF-8') <= $length) {
@@ -388,3 +374,71 @@ function v_get_user_url($user_id, $action = 'profile') {
     }
     return home_url("/user/{$user_id}/{$action}");
 }
+
+
+/**
+ * 权限校验：已登录 + Nonce 双重校验（需登录接口）
+ */
+function vt_permission_check( $request ) {
+    if ( ! is_user_logged_in() ) {
+        return new \WP_Error('unauthorized', __('Please login first', 'vt'), ['status' => 401]);
+    }
+
+    $nonce = $request->get_header( 'X-WP-Nonce' );
+    if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
+        return new \WP_Error('invalid_nonce', __('Illegal request token', 'vt'), ['status' => 403]);
+    }
+
+    return true;
+}
+
+/**
+ * 开放接口 Nonce 校验（无需登录、仅防CSRF）
+ */
+function vt_nonce_check( $request ) {
+    $nonce = $request->get_header( 'X-WP-Nonce' );
+    if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
+        return new \WP_Error('invalid_nonce', __('Illegal request token', 'vt'), ['status' => 403]);
+    }
+    return true;
+}
+
+/**
+ * WP REST 接口通用限流工具
+ * @param string $key 限流唯一标识
+ * @param int $max 最大允许次数
+ * @param int $expire 过期秒数
+ * @return true|\WP_Error true=放行，WP_Error=超限
+ */
+function vt_rate_limit_check(string $key, int $max, int $expire)
+{
+    $count = get_transient($key) ?: 0;
+    if ($count >= $max) {
+        return new \WP_Error(
+            'request_limit',
+            __('Too many requests, please try later', 'vt'),
+            ['status' => 429]
+        );
+    }
+    set_transient($key, $count + 1, $expire);
+    return true;
+}
+
+
+function vt_print_ajax_var() {
+    // 仅文章/页面详情页输出，首页列表不加载节省资源
+    if ( ! is_singular() ) {
+        echo '<script type="text/javascript">var ajax_object = {};</script>';
+    }
+
+    $ajax_data = array(
+        'ajax_url'        => admin_url('admin-ajax.php'),
+        'nonce'           => wp_create_nonce('ajax_nonce'),
+        'submit_nonce'    => wp_create_nonce('ajax_submit_comment'),
+        'wp_rest_nonce'   => wp_create_nonce('wp_rest'),
+        'current_user_id' => get_current_user_id()
+    );
+
+    echo '<script type="text/javascript">var ajax_object = ' . json_encode($ajax_data) . ';</script>';
+}
+add_action('wp_footer', 'vt_print_ajax_var');

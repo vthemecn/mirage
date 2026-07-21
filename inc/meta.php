@@ -7,12 +7,12 @@
 add_action('add_meta_boxes', 'vt_add_basic_meta_boxes');
 function vt_add_basic_meta_boxes() {
     add_meta_box(
-        'vt_basic_meta_boxes', // 元数据框 ID
-        __('Basic Settings','vt'), // 标题
-        'vt_basic_setting_callback',  // 回调函数
-        'post',                               // 应用于文章
-        'side',                              // 上下文（side = 侧边栏）
-        'default',                           // 优先级
+        'vt_basic_meta_boxes',          // 元数据框 ID
+        __('Basic Settings','vt'),      // 标题
+        'vt_basic_setting_callback',    // 回调函数
+        array('post','page'),           // 应用于文章
+        'side',                         // 上下文（side = 侧边栏）
+        'default',                      // 优先级
         // array( '__back_compat_meta_box' => true )
     );
 }

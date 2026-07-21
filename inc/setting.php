@@ -475,3 +475,129 @@ if(vt_get_config('links_switcher')){
 }
 
 
+/**
+ * 增强链接编辑页面的图片上传功能
+ * 在原有的 link_image 输入框基础上添加图片上传按钮
+ */
+add_action('admin_footer-link.php', 'vt_enhance_link_image_field');
+function vt_enhance_link_image_field() {
+    // 只在链接编辑/添加页面加载
+    global $pagenow;
+    if ($pagenow !== 'link.php') {
+        return;
+    }
+    ?>
+    <script>
+    jQuery(document).ready(function($) {
+        // 查找 link_image 输入框
+        var $imageInput = $('input[name="link_image"]');
+        
+        if ($imageInput.length > 0) {
+            // 获取父容器
+            var $parent = $imageInput.closest('tr');
+            
+            // 添加上传按钮
+            var uploadBtnHtml = '<p class="description">' +
+                '<button type="button" class="button" id="link-image-upload-btn">' +
+                '<?php echo esc_js(__('选择或上传图片', 'vt')); ?>' +
+                '</button>' +
+                '</p>';
+            
+            $parent.find('td').append(uploadBtnHtml);
+            
+            // 添加图片预览区域
+            var previewHtml = '<div id="link-image-preview" style="margin-top: 10px;">';
+            var currentImageUrl = $imageInput.val();
+            if (currentImageUrl) {
+                previewHtml += '<img src="' + currentImageUrl + '" style="max-width: 200px; max-height: 200px; border: 1px solid #ddd; padding: 5px;" />';
+            }
+            previewHtml += '</div>';
+            
+            $parent.find('td').append(previewHtml);
+            
+            // 媒体上传器
+            var frame;
+            $('#link-image-upload-btn').on('click', function(e) {
+                e.preventDefault();
+                
+                if (frame) {
+                    frame.open();
+                    return;
+                }
+                
+                frame = wp.media({
+                    title: '<?php echo esc_js(__('选择或上传链接图片', 'vt')); ?>',
+                    button: {
+                        text: '<?php echo esc_js(__('使用此图片', 'vt')); ?>'
+                    },
+                    multiple: false
+                });
+                
+                frame.on('select', function() {
+                    var attachment = frame.state().get('selection').first().toJSON();
+                    
+                    // 更新输入框的值
+                    $imageInput.val(attachment.url);
+                    
+                    // 更新预览
+                    $('#link-image-preview').html(
+                        '<img src="' + attachment.url + '" style="max-width: 200px; max-height: 200px; border: 1px solid #ddd; padding: 5px;" />'
+                    );
+                });
+                
+                frame.open();
+            });
+            
+            // 当手动修改 URL 时，更新预览
+            $imageInput.on('change', function() {
+                var url = $(this).val();
+                if (url) {
+                    $('#link-image-preview').html(
+                        '<img src="' + url + '" style="max-width: 200px; max-height: 200px; border: 1px solid #ddd; padding: 5px;" />'
+                    );
+                } else {
+                    $('#link-image-preview').html('');
+                }
+            });
+        }
+    });
+    </script>
+    
+    <style>
+    #link-image-preview img {
+        display: block;
+        margin-top: 10px;
+    }
+    </style>
+    <?php
+}
+
+
+/**
+ * 样式兼容 WordPress 7.0 和 6.0
+ */
+add_action('admin_head', function() {
+    global $wp_version;
+
+    if (version_compare($wp_version, '7.0', '>=')) {
+        echo '<style>
+            .csf .button {
+                min-height: 30px !important;
+            }
+        </style>';
+    } 
+    elseif (version_compare($wp_version, '6.0', '>=')) {
+        echo '<style>
+            /* 在这里写 6.0 专属的 CSS */
+        </style>';
+    }
+});
+
+
+// 拦截页面原生同步提交评论
+add_filter('pre_comment_on_post', function(){
+    if(isset($_POST['action']) && $_POST['action'] === 'custom_submit_comment'){
+        return;
+    }
+    wp_die(esc_html__('Please enable JavaScript to post comments.', 'vt'));
+});

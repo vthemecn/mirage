@@ -126,6 +126,20 @@ function v_add_profile_fields( $user ) {
     echo '</label>';
     echo '</td>';
     echo '</tr>';
+    ?>
+    <tr>
+        <th>
+            <label for="user_blocked"><?php _e('Sign-up Time', 'vt'); ?></label>
+        </th>
+        <td>
+            <?php
+                $user_info = get_userdata($user->ID); 
+                echo isset($user_info->user_registered) ? date_i18n('Y-m-d H:i', strtotime($user_info->user_registered)) : 'N/A';
+            ?>
+        </td>
+    </tr>
+
+    <?php
     echo '</table>';
 }
 add_action( 'show_user_profile', 'v_add_profile_fields' );

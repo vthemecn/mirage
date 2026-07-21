@@ -606,8 +606,6 @@ msgstr "自动获取缩略图"
 msgid "If no featured image is set, automatically use the first image found in the post content."
 msgstr "当文章未设置特色图片时，自动提取文章内容的第一个图片作为特色图片"
 
-msgid "Hide Login Button"
-msgstr "隐藏登录按钮"
 
 # 配置页面 - 会员设置
 ###############################################################################
@@ -773,6 +771,8 @@ msgstr "评论提交成功，等待管理员审核。"
 msgid "Submitting reply..."
 msgstr "提交回复中..."
 
+msgid "Comment posted too fast. Please wait."
+msgstr "评论发布过快，请稍候。"
 
 # 评论字数限制
 ###############################################################################

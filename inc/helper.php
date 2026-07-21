@@ -317,58 +317,64 @@ function vt_generate_verification_code($length = 6) {
 }
 
 
+/**
+ * 存储邮箱注册验证码（transient 10分钟自动过期）
+ */
 function vt_save_verification_code($email, $code) {
-    // 使用选项API存储验证码，设置过期时间
-    $option_name = 'email_verification_' . md5($email);
-    $expiration_time = time() + 600; // 10分钟过期
+    $trans_key = 'email_verification_' . md5($email);
+    $expiration_time = time() + 600;
     
     $data = array(
-        'code' => (string)$code,  // 确保验证码为字符串
+        'code' => (string)$code,
         'expires_at' => $expiration_time
     );
-    
-    // 使用带过期时间的选项存储
-    update_option($option_name, $data, false);
+
+    set_transient($trans_key, $data, 600);
 }
 
+/**
+ * 校验注册邮箱验证码
+ */
 function vt_verify_email_verification_code($email, $code) {
-    $option_name = 'email_verification_' . md5($email);
-    $stored_data = get_option($option_name);
-    
+    $trans_key = 'email_verification_' . md5($email);
+    $stored_data = get_transient($trans_key);
+
     if (!$stored_data || !isset($stored_data['code']) || !isset($stored_data['expires_at'])) {
-        error_log("Verification data not found for email: " . $email);
+        error_log("Verification data not found or expired for email: " . $email);
         return false;
     }
 
-    // 检查验证码是否过期
     if ($stored_data['expires_at'] < time()) {
         error_log("Verification code expired for email: " . $email);
-        // 删除过期的验证码
         vt_delete_user_verification_code($email);
         return false;
     }
 
-    // 确保两个验证码都是字符串再进行比较
     $expected_code = (string)$stored_data['code'];
     $received_code = (string)$code;
-    
-    // 使用更安全的比较方式
     $is_valid = hash_equals($expected_code, $received_code);
-    
-    error_log("Verifying code for {$email}. Expected: {$expected_code}, Received: {$received_code}, Result: " . ($is_valid ? 'true' : 'false'));
-    
+
+    // 已删除明文验证码日志，杜绝敏感泄露
+
     return $is_valid;
 }
 
+/**
+ * 删除注册验证码缓存
+ */
 function vt_delete_user_verification_code($email) {
-    $option_name = 'email_verification_' . md5($email);
-    delete_option($option_name);
+    $trans_key = 'email_verification_' . md5($email);
+    delete_transient($trans_key);
 }
 
+/**
+ * 删除重置密码验证码缓存
+ */
 function vt_delete_reset_verification_code($email) {
-    $option_name = 'reset_password_verification_' . md5($email);
-    delete_option($option_name);
+    $trans_key = 'reset_password_verification_' . md5($email);
+    delete_transient($trans_key);
 }
+
 
 function vt_active($current, $action){
     $current = sanitize_key($current);
@@ -376,3 +382,42 @@ function vt_active($current, $action){
     return $action === $current ? 'active' : '';
 }
 
+
+/**
+ * 获取客户端真实 IP（支持过 CDN）
+ * 
+ * @return string 客户端真实 IP 地址
+ */
+function get_real_client_ip() {
+    // 1. 优先读取各大主流 CDN 厂商的专属 Header（安全性较高，不易被客户端直接伪造）
+    $cdn_headers = [
+        'HTTP_ALI_CDN_REAL_IP',    // 阿里云 CDN
+        'HTTP_CF_CONNECTING_IP',   // Cloudflare
+        'HTTP_X_REAL_IP',          // 腾讯云 / UCloud / 常见 Nginx 代理
+        'HTTP_CDN_SRC_IP',         // 部分国内 CDN
+        'HTTP_TRUE_CLIENT_IP',     // Akamai / 某些 WAF
+    ];
+
+    foreach ($cdn_headers as $header) {
+        if (!empty($_SERVER[$header])) {
+            // 有些 CDN 可能会传多个 IP，取第一个
+            $ip = trim(explode(',', $_SERVER[$header])[0]);
+            if (filter_var($ip, FILTER_VALIDATE_IP)) {
+                return $ip;
+            }
+        }
+    }
+
+    // 2. 回退到通用的 X-Forwarded-For 头
+    if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        // XFF 格式通常为: 真实IP, 代理1IP, 代理2IP
+        $ips = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
+        $ip = trim($ips[0]);
+        if (filter_var($ip, FILTER_VALIDATE_IP)) {
+            return $ip;
+        }
+    }
+
+    // 3. 最终兜底：直接使用服务器获取到的直连 IP
+    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+}

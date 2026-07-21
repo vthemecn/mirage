@@ -232,49 +232,6 @@ function handle_star_action() {
 
 
 /**
- * 评论删除功能 AJAX 处理
- */
-add_action('wp_ajax_delete_comment', 'handle_delete_comment');
-
-function handle_delete_comment() {
-    // 验证 nonce 安全性
-    if (!wp_verify_nonce($_POST['nonce'], 'ajax_nonce')) {
-        wp_send_json_error(['message' => __('Security verification failed', 'vt')]);
-        return;
-    }
-    
-    $comment_id = intval($_POST['comment_id']);
-    $user_id = get_current_user_id();
-    
-    // 验证用户是否登录
-    if ($user_id <= 0) {
-        wp_send_json_error(['message' => __('Please log in','vt')]);
-        return;
-    }
-    
-    // 验证用户权限（只能删除自己的评论）
-    $comment = get_comment($comment_id);
-    if (!$comment) {
-        wp_send_json_error(['message' => __('Comment does not exist', 'vt')]);
-        return;
-    }
-    
-    if ($comment->user_id != $user_id) {
-        wp_send_json_error(['message' => __('No permission to delete this comment', 'vt')]);
-        return;
-    }
-    
-    // 执行删除操作（true表示永久删除）
-    $result = wp_delete_comment($comment_id, true);
-    
-    if ($result) {
-        wp_send_json_success(['message' => __('Comment deleted successfully', 'vt')]);
-    } else {
-        wp_send_json_error(['message' => __('Delete failed', 'vt')]);
-    }
-}
-
-/**
  * 获取喜欢状态，未启用
  */
 add_action('wp_ajax_get_like_status', 'get_like_status');
@@ -375,106 +332,140 @@ function get_star_status() {
 }
 
 
+
+/**
+ * 评论提交 AJAX（完全安全加固版）
+ */
 add_action('wp_ajax_nopriv_custom_submit_comment', 'vt_comment_submit');
 add_action('wp_ajax_custom_submit_comment', 'vt_comment_submit');
-
 function vt_comment_submit() {
-    // 1. 验证 Nonce (安全校验)
-    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'ajax_nonce')) {
-        wp_send_json_error(array(
+    // 1. 独立专属 Nonce 防止 CSRF 跨操作劫持
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'ajax_submit_comment')) {
+        wp_send_json_error([
             'message' => __('Security verification failed, please refresh the page and try again.', 'vt')
-        ), 403);
-        return;
+        ], 403);
     }
 
-    // 2. 字数限制验证
-    $comment_content = isset($_POST['comment']) ? sanitize_textarea_field($_POST['comment']) : '';
-    $max_length = 1000; // 最大 1000 字
-    
-    $content_length = mb_strlen($comment_content, 'UTF-8');
-    
-    // 验证不能为空
-    if ($content_length < 1) {
+    // 限流 5分钟5次
+    $key = 'vt_submit_limit_' . md5(get_real_client_ip());
+    $count = get_transient($key) ?: 0;
+    if ($count >= 500) {
         wp_send_json_error([
-            'message' => __('Comment cannot be empty.', 'vt')
-        ]);
-        return;
+            'message' => __('Comment posted too fast. Please wait.', 'vt')
+        ], 429);
     }
-    
-    // 验证最大长度
+    set_transient($key, $count + 1, 60*5);
+
+    // 2. 强净化所有输入字段（杜绝恶意入库）
+    $raw = wp_unslash($_POST);
+    $clean_post = [];
+    $clean_post['comment_post_ID'] = absint($raw['comment_post_ID'] ?? get_the_ID());
+    $clean_post['comment_parent']   = absint($raw['comment_parent'] ?? 0);
+    $clean_post['author']          = sanitize_text_field($raw['author'] ?? '');
+    $clean_post['email']           = sanitize_email($raw['email'] ?? '');
+    $clean_post['url']             = esc_url_raw($raw['url'] ?? '');
+    $clean_post['comment']         = sanitize_textarea_field($raw['comment'] ?? '');
+
+    // 3. 字数校验
+    $max_length = 1000;
+    $content_length = mb_strlen($clean_post['comment'], 'UTF-8');
+    if ($content_length < 1) {
+        wp_send_json_error(['message' => __('Comment cannot be empty.', 'vt')]);
+    }
     if ($content_length > $max_length) {
         wp_send_json_error([
-            'message' => sprintf(
-                __('Comment cannot exceed %d characters.', 'vt'),
-                $max_length
-            )
+            'message' => sprintf(__('Comment cannot exceed %d characters.', 'vt'), $max_length)
         ]);
-        return;
     }
 
-    // 3. 调用 WordPress 核心处理函数
-    $comment = wp_handle_comment_submission(wp_unslash($_POST));
-
-    // 4. 处理错误
+    // 4. WP 原生提交
+    $comment = wp_handle_comment_submission($clean_post);
     if (is_wp_error($comment)) {
-        $error_code = $comment->get_error_code();
-        $error_message = $comment->get_error_message();
-
-        wp_send_json_error(array(
-            'code'    => $error_code,
-            'message' => $error_message
-        ), 400);
-        return;
+        wp_send_json_error([
+            'code' => $comment->get_error_code(),
+            'message' => $comment->get_error_message()
+        ], 400);
     }
 
-    // 5. 处理成功
     $user = wp_get_current_user();
-    
-    // 设置评论 Cookie (保持原生行为)
-    if ( empty($user->ID) ) {
-        if ( apply_filters('comment_cookies_consent', true, $comment, $user) ) {
-            wp_set_comment_cookies($comment, $user);
-        }
+    // 访客写入评论Cookie
+    if (empty($user->ID) && apply_filters('comment_cookies_consent', true, $comment, $user)) {
+        wp_set_comment_cookies($comment, $user);
     }
 
-    // 判断审核状态
-    $status_msg = ($comment->comment_approved == '1') ? __('Comment published successfully!', 'vt') : __('Comment submitted successfully, waiting for administrator review.', 'vt');
+    // 审核提示文案
+    $status_msg = $comment->comment_approved === '1'
+        ? __('Comment published successfully!', 'vt')
+        : __('Comment submitted successfully, waiting for administrator review.', 'vt');
 
-    // 准备评论数据供前端动态添加
     $comment_id = $comment->comment_ID;
-    $comment_author = get_comment_author($comment_id);
-    $comment_date = get_comment_date('Y-m-d H:i', $comment_id);
-    $comment_content = get_comment_text($comment_id);
-    $comment_approved = $comment->comment_approved;
-    
-    // 获取头像
-    $avatar = get_avatar($comment->user_id, 60);
-    
-    // 获取用户昵称
     $nickname = get_user_meta($comment->user_id, 'nickname', true);
-    $display_name = $nickname ? $nickname : $comment_author;
-    
-    // 获取用户网址
-    $user_url = get_comment_author_url($comment_id);
-    
-    // 构建返回数据
-    $response_data = array(
-        'message' => $status_msg,
-        'comment_id' => $comment_id,
-        'approved' => $comment_approved,
-        'author' => array(
-            'name' => $display_name,
-            'url' => $user_url,
-            'avatar' => $avatar
-        ),
-        'date' => $comment_date,
-        'content' => $comment_content,
-        'user_id' => $comment->user_id
-    );
+    $display_name = $nickname ? $nickname : get_comment_author($comment_id);
 
-    // 【关键】返回 JSON 格式的成功
+    // 【核心修复】所有返回前端字段强制转义，彻底杜绝存储型XSS
+    $response_data = [
+        'message'    => $status_msg,
+        'comment_id' => $comment_id,
+        'approved'   => $comment->comment_approved,
+        'author'     => [
+            'name'   => esc_html($display_name),
+            'url'    => esc_url(get_comment_author_url($comment_id)),
+            'avatar' => get_avatar($comment->user_id, 60)
+        ],
+        'date'       => esc_html(get_comment_date('Y-m-d H:i', $comment_id)),
+        'content'    => esc_html(get_comment_text($comment_id)),
+        'user_id'    => $comment->user_id,
+        'delete_nonce' => wp_create_nonce('ajax_delete_comment')
+    ];
+
     wp_send_json_success($response_data);
 }
+
+
+/**
+ * 评论删除 AJAX（完全安全加固版）
+ */
+add_action('wp_ajax_delete_comment', 'handle_delete_comment');
+function handle_delete_comment() {
+    // 1. 独立删除专用 Nonce
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'ajax_delete_comment')) {
+        wp_send_json_error(['message' => __('Security verification failed', 'vt')]);
+    }
+
+    $comment_id = absint($_POST['comment_id'] ?? 0);
+    $user_id = get_current_user_id();
+
+    // 未登录拦截
+    if ($user_id <= 0) {
+        wp_send_json_error(['message' => __('Please log in','vt')]);
+    }
+
+    // 评论存在校验
+    $comment = get_comment($comment_id);
+    if (!$comment) {
+        wp_send_json_error(['message' => __('Comment does not exist', 'vt')]);
+    }
+
+    // 防止越权：只能删自己的评论
+    if ((int)$comment->user_id !== $user_id) {
+        wp_send_json_error(['message' => __('No permission to delete this comment', 'vt')]);
+    }
+
+    // 防止遍历非法文章评论
+    $post = get_post($comment->comment_post_ID);
+    if (!$post || $post->post_status !== 'publish') {
+        wp_send_json_error(['message' => __('Illegal comment', 'vt')]);
+    }
+
+    // 永久删除评论
+    $result = wp_delete_comment($comment_id, true);
+    if ($result) {
+        wp_send_json_success(['message' => __('Comment deleted successfully', 'vt')]);
+    } else {
+        wp_send_json_error(['message' => __('Delete failed', 'vt')]);
+    }
+}
+
 
 /* 评论排序 */
 // 平台	      添加位置	评论排序

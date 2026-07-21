@@ -96,18 +96,13 @@ $like_counter = $res['num'];
         </div>
 
         <div class="vt-card-footer">
-            <?php if(!is_captain_active()):?>
-                <div class="vt-card-author">
-                    <div class="avatar"><img src="<?=$avatar?>"></div>
-                    <span><?= get_the_author_meta('display_name', $post->post_author) ?></span>
-                </div>
-            <?php else: ?>
-                <?php $profile_url = home_url('/user/' . $post->post_author)?>
-                <a class="vt-card-author" href="<?=$profile_url?>">
-                    <div class="avatar"><img src="<?=$avatar?>"></div>
-                    <span><?= get_the_author_meta('display_name', $post->post_author) ?></span>
-                </a>
-            <?php endif; ?>
+            
+            <?php $profile_url = home_url('/user/' . $post->post_author)?>
+            <a class="vt-card-author" href="<?=$profile_url?>">
+                <div class="avatar"><img src="<?=$avatar?>"></div>
+                <span><?= get_the_author_meta('display_name', $post->post_author) ?></span>
+            </a>
+            
             <div class="vt-card-time"  data-time="<?= get_the_time('Y-m-d H:i:s') ?>">
                 <i class="fas fa-clock"></i>
                 <?php echo vt_get_time(get_the_time('Y-m-d H:i:s') ); ?>

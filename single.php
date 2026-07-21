@@ -90,17 +90,10 @@ $show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
             </div>
 
             <div class="article-box">
-                <?php if(is_captain_active()):?>
-                    <a class="meta-item author" href="<?php echo $user_profile_url ?>" target="_blank">
-                        <div class="avatar"><img src="<?= $vt_avatar ?>"></div>
-                        <span><?php echo get_the_author_meta('nickname', $post->post_author) ?></span>
-                    </a>
-                <?php else: ?>
-                    <div class="meta-item author">
-                        <div class="avatar"><img src="<?= $vt_avatar ?>"></div>
-                        <span><?php echo get_the_author_meta('nickname', $post->post_author) ?></span>
-                    </div>
-                <?php endif ?>
+                <div class="meta-item author">
+                    <div class="avatar"><img src="<?= $vt_avatar ?>"></div>
+                    <span><?php echo get_the_author_meta('nickname', $post->post_author) ?></span>
+                </div>
                 
                 <div class="meta-item date" data-time="<?= get_the_time('Y-m-d H:i:s') ?>">
                     <i class="fa-solid fa-clock"></i><?= vt_get_time(get_the_time('Y-m-d H:i:s')) ?>

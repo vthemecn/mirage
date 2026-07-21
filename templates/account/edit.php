@@ -184,11 +184,11 @@ document.addEventListener('DOMContentLoaded', function() {
         // 显示上传进度
         showNotification(__('Uploading avatar...'), 'info');
         
-        fetch('/wp-json/vtheme/v1/accounts/upload-avatar', {
+        fetch('/wp-json/vtheme/v1/users/upload-avatar', {
             method: 'POST',
             body: formData,
             headers: {
-                'X-WP-Nonce': '<?php echo wp_create_nonce('wp_rest'); ?>'
+                'X-WP-Nonce': ajax_object.wp_rest_nonce
             }
         })
         .then(response => response.json())

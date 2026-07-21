@@ -36,18 +36,6 @@ $sticky_header = vt_get_config('sticky_header', false) ? 'sticky-header' : '';
 
     <link rel="stylesheet" type="text/css" href="<?php bloginfo('template_url'); ?>/assets/lib/swiper/swiper-bundle.min.css" />
     <script src="<?php bloginfo('template_url'); ?>/assets/lib/swiper/swiper-bundle.min.js"></script>
-
-    <?php
-    $ajax_data = array(
-        'ajax_url' => admin_url('admin-ajax.php'),
-        'nonce'    => wp_create_nonce('ajax_nonce'),
-        'wp_rest_nonce'    => wp_create_nonce('wp_rest'),
-        'current_user_id' => get_current_user_id()
-    );?>
-    
-    <script type="text/javascript">
-    var ajax_object = <?php echo json_encode($ajax_data); ?>;
-    </script>
 </head>
 
 
@@ -136,7 +124,7 @@ $sticky_header = vt_get_config('sticky_header', false) ? 'sticky-header' : '';
                         </div>
                     </div>
                 <?php else: ?>
-                    <?php if(vt_get_config('hide_login_button', true) == false):?>
+                    <?php if ( get_option('users_can_register') ): ?>
                         <div class="user-widget-mobile">
                             <div class="user-header login-button open-login-dialog">
                                 <?php echo get_avatar($current_user->ID, 80, '', '', ''); ?>
@@ -248,11 +236,10 @@ $sticky_header = vt_get_config('sticky_header', false) ? 'sticky-header' : '';
                         <i class="fa-solid fa-moon moon"></i>
                     </a>
                 <?php endif; ?>
-                <?php if(vt_get_config('hide_login_button', true) == false):?>
-                    <?php if (!$current_user->ID) : ?>
-                        <a href="javascript:;" class="button login-button open-login-dialog"><?= __('Login','vt')?></a>
-                    <?php endif ?>
-                <?php endif?>
+                
+                <?php if ( get_option('users_can_register') && !$current_user->ID ) : ?>
+                    <a href="javascript:;" class="button login-button open-login-dialog"><?= __('Login','vt')?></a>
+                <?php endif ?>
             </div>
 
 

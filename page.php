@@ -12,7 +12,8 @@ get_header();
 
 $config = vt_get_config();
 
-$full_width = 0;
+// 全宽显示
+$full_width = get_post_meta($post->ID, '_vt_article_full_width', true);
 $full_width_attribute = $full_width ? 'full-width' : '';
 ?>
 
@@ -26,7 +27,7 @@ $full_width_attribute = $full_width ? 'full-width' : '';
 <?php endif;?>
 
 
-<div class="main-container">
+<div class="main-container" <?=$full_width_attribute?>>
     <div class="main-widget">
         <div class="article-widget">
             <div class="page-title">

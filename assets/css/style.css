@@ -4853,8 +4853,12 @@ body.dark-mode .user-card {
   flex-wrap: wrap;
   justify-content: flex-start;
   margin-right: -10px;
-  padding: 15px;
+  margin: 10px -10px 15px 15px;
+  padding: 0;
+  max-height: 380px;
+  overflow-y: scroll;
 }
+.tag-container .tag-list::-webkit-scrollbar { display: none; }
 .tag-container .tag-list .tag-item {
   overflow: hidden;
   border-radius: 3px;

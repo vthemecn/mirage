@@ -192,7 +192,10 @@ async function handleSendVerificationCode() {
   try {
     const result = await apiRequest('/accounts/send-verification-code', {
       method: 'POST',
-      body: JSON.stringify({ email: email })
+      body: JSON.stringify({ email: email }),
+      headers: {
+          'X-WP-Nonce': ajax_object.wp_rest_nonce
+      }
     });
     
     if(result.success) {
@@ -251,7 +254,10 @@ async function handleLoginFormSubmit(e) {
       body: JSON.stringify({
         username: username,
         password: password
-      })
+      }),
+      headers: {
+        'X-WP-Nonce': ajax_object.wp_rest_nonce
+      }
     });
     
     if(result.success) {
@@ -314,7 +320,10 @@ async function handleRegisterFormSubmit(e) {
         email: email,
         password: password,
         verification_code: verificationCode
-      })
+      }),
+      headers: {
+        'X-WP-Nonce': ajax_object.wp_rest_nonce
+      }
     });
     
     if(result.success) {
@@ -363,7 +372,10 @@ async function handleForgotStep1Submit(e) {
   try {
     const result = await apiRequest('/accounts/forgot-password', {
       method: 'POST',
-      body: JSON.stringify({ email: email })
+      body: JSON.stringify({ email: email }),
+      headers: {
+        'X-WP-Nonce': ajax_object.wp_rest_nonce
+      }
     });
     
     if(result.success) {
@@ -415,7 +427,10 @@ async function handleForgotStep2Submit(e) {
         email: email,
         code: code,
         new_password: newPassword
-      })
+      }),
+      headers: {
+        'X-WP-Nonce': ajax_object.wp_rest_nonce
+      }
     });
     
     if(result.success) {

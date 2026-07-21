@@ -1749,7 +1749,10 @@
     try {
       const result = await apiRequest('/accounts/send-verification-code', {
         method: 'POST',
-        body: JSON.stringify({ email: email })
+        body: JSON.stringify({ email: email }),
+        headers: {
+            'X-WP-Nonce': ajax_object.wp_rest_nonce
+        }
       });
       
       if(result.success) {
@@ -1808,7 +1811,10 @@
         body: JSON.stringify({
           username: username,
           password: password
-        })
+        }),
+        headers: {
+          'X-WP-Nonce': ajax_object.wp_rest_nonce
+        }
       });
       
       if(result.success) {
@@ -1871,7 +1877,10 @@
           email: email,
           password: password,
           verification_code: verificationCode
-        })
+        }),
+        headers: {
+          'X-WP-Nonce': ajax_object.wp_rest_nonce
+        }
       });
       
       if(result.success) {
@@ -1920,7 +1929,10 @@
     try {
       const result = await apiRequest('/accounts/forgot-password', {
         method: 'POST',
-        body: JSON.stringify({ email: email })
+        body: JSON.stringify({ email: email }),
+        headers: {
+          'X-WP-Nonce': ajax_object.wp_rest_nonce
+        }
       });
       
       if(result.success) {
@@ -1972,7 +1984,10 @@
           email: email,
           code: code,
           new_password: newPassword
-        })
+        }),
+        headers: {
+          'X-WP-Nonce': ajax_object.wp_rest_nonce
+        }
       });
       
       if(result.success) {
@@ -2021,6 +2036,18 @@
     initCommentDelete();
     initCommentReply();
     initInlineReply(); // 新增：初始化内联回复功能
+  }
+
+  // HTML转义，防止拼接XSS
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>"']/g, c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    }[c]));
   }
 
 
@@ -2089,12 +2116,14 @@
     }
 
     form.addEventListener('submit', function(e) {
-        e.preventDefault(); // 阻止默认提交
+        e.preventDefault();
 
         const submitBtn = form.querySelector('input[type="submit"]');
         if (!submitBtn) return;
 
-        // ========== 新增：获取评论内容并验证 ==========
+        const originalText = submitBtn.value;
+
+        // ========== 获取评论内容并验证 ==========
         const commentField = form.querySelector('textarea[name="comment"]');
         const content = commentField ? commentField.value.trim() : '';
         const maxLength = 1000;
@@ -2118,8 +2147,6 @@
             return;
         }
         // ============================================
-
-        const originalText = submitBtn.value;
         
         // 锁定按钮
         submitBtn.value = __('Submitting...');
@@ -2128,7 +2155,8 @@
         // 构建数据
         const formData = new FormData(form);
         formData.append('action', 'custom_submit_comment');
-        formData.append('nonce', ajax_object.nonce);
+        // formData.append('nonce', ajax_object.nonce);
+        formData.append('nonce', ajax_object.submit_nonce);
 
         // 发送请求
         fetch(ajax_object.ajax_url, {
@@ -2182,19 +2210,19 @@
     console.log('commentData, parentId', commentData, parentId);
 
     // 构建评论 HTML
-    const authorName = commentData.author.name;
-    const authorUrl = commentData.author.url;
+    const authorName = escapeHtml(commentData.author.name || '');
+    const authorUrl = escapeHtml(commentData.author.url || '');
+    const commentDate = escapeHtml(commentData.date || '');
+    const commentContent = escapeHtml(commentData.content || '');
+    const commentId = escapeHtml(String(commentData.comment_id));
     const avatar = commentData.author.avatar;
-    const commentDate = commentData.date;
-    const commentContent = commentData.content;
-    const commentId = commentData.comment_id;
-    const userId = commentData.user_id;
+    const userId = escapeHtml(commentData.user_id || '');
     
     // 构建作者链接 HTML
     let authorHtml = '';
     if (authorUrl) {
       authorHtml = `
-      <a href="javascript:;" target="_blank" data-url="${authorUrl}">
+      <a href="javascript:;" data-url="${authorUrl}">
         ${authorName}
         <i class="fa-solid fa-globe"></i>
       </a>
@@ -2206,11 +2234,12 @@
     // 构建删除链接 HTML（仅当用户登录且是评论作者时显示）
     let deleteLinkHtml = '';
     if (userId > 0 && typeof ajax_object !== 'undefined' && ajax_object.current_user_id == userId) {
-      deleteLinkHtml = `
-      <a href="javascript:;" class="delete-comment" data-comment-id="${commentId}">
-        ${__('Delete')}
-      </a>
-    `;
+        const delNonce = escapeHtml(commentData.delete_nonce || '');
+        deleteLinkHtml = `
+        <a href="javascript:;" class="delete-comment" data-comment-id="${commentId}" data-nonce="${delNonce}">
+          ${__('Delete')}
+        </a>
+      `;
     }
     
     // 构建待审核提示 HTML
@@ -2293,7 +2322,7 @@
       parentLi.id = `comment-${commentId}`;
       parentLi.innerHTML = commentItemHtml;
       
-      commentList.insertAdjacentElement('beforeend', parentLi);
+      commentList.insertAdjacentElement('afterbegin', parentLi);
       
       // 更新评论计数
       updateCommentCount(true);
@@ -2351,10 +2380,10 @@
     
     form.innerHTML = `
     <div class="reply-form-container">
-      <textarea placeholder="${__('Reply to comment...')}" rows="3"></textarea>
+      <textarea placeholder="${escapeHtml(__('Reply to comment...'))}" rows="3"></textarea>
       <div class="reply-form-actions">
-        <button type="submit" class="submit-reply">${__('Submit Reply')}</button>
-        <button type="button" class="cancel-reply">${__('Cancel')}</button>
+        <button type="submit" class="submit-reply">${escapeHtml(__('Submit Reply'))}</button>
+        <button type="button" class="cancel-reply">${escapeHtml(__('Cancel'))}</button>
       </div>
     </div>
   `;
@@ -2413,7 +2442,7 @@
         const formData = new FormData(mainForm);
         formData.set('comment', content); // 设置回复内容
         formData.set('action', 'custom_submit_comment');
-        formData.append('nonce', ajax_object.nonce);
+        formData.append('nonce', ajax_object.submit_nonce);
         
         // 设置 parent 参数
         formData.set('comment_parent', commentId);
@@ -2505,6 +2534,7 @@
       }
 
       const commentId = this.dataset.commentId;
+      const deleteNonce = this.dataset.nonce;
       const commentItem = this.closest('.comment-item');
 
       const originalText = this.textContent;
@@ -2520,7 +2550,7 @@
           body: new URLSearchParams({
             action: 'delete_comment',
             comment_id: commentId,
-            nonce: ajax_object.nonce
+            nonce: deleteNonce
           })
         });
 
