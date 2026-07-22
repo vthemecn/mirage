@@ -1563,7 +1563,7 @@
 
 
 
-  function dialogTools() {
+  function login() {
     initLoginDialog();
   }
 
@@ -2617,7 +2617,7 @@
   headerMobile();
   headerPc();
   home.homeInit();
-  dialogTools();
+  login();
   comments();
   widget.sideMenuInit();
 

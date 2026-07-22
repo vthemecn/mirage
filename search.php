@@ -1,4 +1,6 @@
 <?php
+if (!defined('ABSPATH')) exit;
+
 /**
  * 文章列表页 按类别请求帖子时，将使用类别模板
  * 
@@ -6,6 +8,7 @@
  * @link https://vtheme.cn
  */
 get_header();
+global $post;
 
 /**
  * 分类页 Banner
@@ -13,29 +16,20 @@ get_header();
 $vt_options = vt_get_config();
 
 $full_width = 0;
+$paged = (get_query_var('paged')) ? get_query_var('paged') : 1;
 
 // 获取分类第一篇文章的缩略图或者图片
 $banner_image = THEME_URL . '/assets/images/banner.jpg';
-
-// $posts_per_page =  get_option('posts_per_page');
-// $paged = (get_query_var('paged')) ? get_query_var('paged') : 1;
-// $args = array(
-//     'paged' => $paged,
-//     'cat' => $cat,
-//     'orderby' => array("menu_order" => "desc",'date' => "desc"),
-//     'showposts' => $posts_per_page
-// );
-// query_posts($args);
 ?>
 
 
-<div class="banner" style="background-image: url(<?php echo $banner_image; ?>)">
+<div class="banner" style="background-image: url(<?php echo esc_url($banner_image); ?>)">
     <div class="banner-container">
-        <div class="title"><?= __('Search','vt')?></div>
+        <div class="title"><?php echo esc_html(__('Search','vt')); ?></div>
         <div class="description">
-            <?= __('Search','vt')?>
-            "<?php echo get_search_query(); ?>"
-            <?= __('results','vt')?>
+            <?php echo esc_html(__('Search','vt')); ?>
+            "<?php echo esc_html(get_search_query()); ?>"
+            <?php echo esc_html(__('results','vt')); ?>
         </div>
     </div>
 </div>
@@ -52,8 +46,8 @@ $banner_image = THEME_URL . '/assets/images/banner.jpg';
             </div>
         <?php else : ?>
             <div class="no-content">
-                <img src="<?php bloginfo('template_url'); ?>/assets/images/empty.png">
-                <p><?=__('Not content','vt')?></p>
+                <img src="<?php echo esc_url(get_template_directory_uri()); ?>/assets/images/empty.png" alt="">
+                <p><?php echo esc_html(__('Not content','vt')); ?></p>
             </div>
         <?php endif; ?>
 
@@ -80,7 +74,7 @@ $banner_image = THEME_URL . '/assets/images/banner.jpg';
                 <?php dynamic_sidebar( 'default-sidebar' ); ?>
             <?php } ?>
 
-            <?= vt_theme_ad('ad_sidebar'); ?>
+            <?php echo vt_theme_ad('ad_sidebar'); ?>
         </div>
     <?php endif; ?>
 </div>

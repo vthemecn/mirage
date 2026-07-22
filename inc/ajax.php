@@ -39,9 +39,18 @@ add_action('wp_ajax_nopriv_like_action', 'handle_like_action');
 function handle_like_action() {
     // 验证 nonce
     if (!wp_verify_nonce($_POST['nonce'], 'ajax_nonce')) {
-        wp_die(__('Security verification failed','vt'));
+        wp_send_json_error(['message' => __('Security verification failed','vt')]);
     }
-    
+
+    // ========== 新增限流 5分钟最多10次 ==========
+    $ip = get_real_client_ip();
+    $rate_key = 'vt_like_limit_' . md5($ip);
+    $count = get_transient($rate_key) ?: 0;
+    if ($count >= 10) {
+        wp_send_json_error(['message' => __('Too many operations, please try again later','vt')],429);
+    }
+    set_transient($rate_key, $count + 1, 300);
+
     $object_id = intval($_POST['object_id']);
     $action_type = sanitize_text_field($_POST['action_type']); // 'like' or 'unlike'
     
@@ -53,24 +62,28 @@ function handle_like_action() {
     global $wpdb;
     $user_id = get_current_user_id();
     $table_name = $wpdb->prefix . 'vt_star';
-    
-    // 为未登录用户生成唯一标识
-    $user_identifier = $user_id > 0 ? $user_id : 'ip_' . md5($_SERVER['REMOTE_ADDR'] . $_SERVER['HTTP_USER_AGENT']);
-    // $user_identifier = $user_id > 0 ? $user_id : 'ip_' . $_SERVER['REMOTE_ADDR'] . $_SERVER['HTTP_USER_AGENT'];
-    
+
+    // ========== 统一标识：登录=字符串user_id，游客=ip标识 ==========
+    if ($user_id > 0) {
+        $user_identifier = (string)$user_id;
+    } else {
+        $ip = get_real_client_ip();
+        $user_identifier = 'ip_' . md5($ip . $_SERVER['HTTP_USER_AGENT']);
+    }
+
     if ($action_type === 'like') {
-        // 检查是否已经喜欢过（无论是登录用户还是未登录用户）
+        // 只用单一条件查询，移除错误 OR
         $existing = $wpdb->get_var($wpdb->prepare(
-            "SELECT id FROM {$table_name} WHERE (user_id = %d OR user_id = %s) AND object_id = %d AND type = 'like'",
-            $user_id, $user_identifier, $object_id
+            "SELECT id FROM {$table_name} WHERE user_id = %s AND object_id = %d AND type = 'like'",
+            $user_identifier,
+            $object_id
         ));
         
         if (!$existing) {
-            // 插入喜欢记录
             $result = $wpdb->insert(
                 $table_name,
                 array(
-                    'user_id' => $user_id > 0 ? $user_id : $user_identifier,
+                    'user_id' => $user_identifier,
                     'object_id' => $object_id,
                     'type' => 'like',
                     'created_at' => current_time('mysql')
@@ -79,7 +92,6 @@ function handle_like_action() {
             );
             
             if ($result !== false) {
-                // 获取喜欢总数
                 $like_count = $wpdb->get_var($wpdb->prepare(
                     "SELECT COUNT(*) FROM {$table_name} WHERE object_id = %d AND type = 'like'",
                     $object_id
@@ -97,19 +109,18 @@ function handle_like_action() {
             wp_send_json_success(['message' => 'Already Liked']);
         }
     } elseif ($action_type === 'unlike') {
-        // 取消喜欢
+        // 删除条件同样使用统一标识符，游客也可以取消点赞
         $result = $wpdb->delete(
             $table_name,
             array(
-                'user_id' => $user_id,
+                'user_id' => $user_identifier,
                 'object_id' => $object_id,
                 'type' => 'like'
             ),
-            array('%d', '%d', '%s')
+            array('%s', '%d', '%s')
         );
         
         if ($result !== false) {
-            // 获取喜欢总数
             $like_count = $wpdb->get_var($wpdb->prepare(
                 "SELECT COUNT(*) FROM {$table_name} WHERE object_id = %d AND type = 'like'",
                 $object_id
@@ -119,7 +130,7 @@ function handle_like_action() {
                 'message' => 'Like removed',
                 'like_count' => $like_count,
                 'liked' => false,
-                'can_unlike' => false
+                'can_unlike' => $user_id > 0
             ]);
         } else {
             wp_send_json_error(['message' => 'Unlike failed']);
@@ -128,7 +139,6 @@ function handle_like_action() {
         wp_send_json_error(['message' => 'Invalid action type']);
     }
 }
-
 /**
  * 收藏功能 AJAX 处理
  */
@@ -266,7 +276,8 @@ function get_like_status() {
         $is_liked = !empty($existing);
     } else {
         // 未登录用户检查（基于IP和User-Agent）
-        $user_identifier = 'ip_' . md5($_SERVER['REMOTE_ADDR'] . $_SERVER['HTTP_USER_AGENT']);
+        $ip = get_real_client_ip();
+        $user_identifier = 'ip_' . md5($ip . $_SERVER['HTTP_USER_AGENT']);
         $existing = $wpdb->get_var($wpdb->prepare(
             "SELECT id FROM {$table_name} WHERE user_id = %s AND object_id = %d AND type = 'like'",
             $user_identifier, $object_id

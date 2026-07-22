@@ -1,3 +1,7 @@
+<?php
+if (!defined('ABSPATH')) exit;
+?>
+
 <!-- 登录/注册/找回密码对话框 -->
 <div class="vt-dialog login-register-dialog" id="login-register-dialog">
     <div class="dialog-widget">

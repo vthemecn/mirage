@@ -137,6 +137,9 @@ msgstr "暂无内容"
 msgid "No Content"
 msgstr "暂无内容"
 
+msgid "Sign-up Time"
+msgstr "注册时间"
+
 
 # 前台
 ###############################################################################
@@ -246,13 +249,8 @@ msgstr "生成中"
 
 # 前台 - 文章页 - 评论
 ###############################################################################
-msgid "Nickname (*)"
-msgstr "昵称(*)"
 
-msgid "Email (*)"
-msgstr "邮箱(*)"
-
-msgid "Website Address"
+msgid "Site URL"
 msgstr "网站地址"
 
 msgid "Leave a comment"
@@ -281,6 +279,9 @@ msgstr "删除"
 
 msgid "No more"
 msgstr "没有了"
+
+
+
 
 
 # 前台 - Footer
@@ -594,14 +595,14 @@ msgstr "模块标题"
 msgid "Article revision version"
 msgstr "文章修订版本"
 
-msgid "Article copyright statement"
+msgid "Copyright Notice"
 msgstr "文章版权声明"
+
+msgid "Original content. Please retain the source link and author attribution when reproducing."
+msgstr "本文为作者原创，未经授权禁止转载。转载请保留原文链接并注明出处。"
 
 msgid "Code highlighting"
 msgstr "代码高亮"
-
-msgid "Auto Fallback Thumbnail"
-msgstr "自动获取缩略图"
 
 msgid "If no featured image is set, automatically use the first image found in the post content."
 msgstr "当文章未设置特色图片时，自动提取文章内容的第一个图片作为特色图片"
@@ -1019,14 +1020,11 @@ msgstr "上传头像"
 msgid "No bio yet"
 msgstr "暂无个人简介"
 
-msgid "Username:"
-msgstr "账号:"
+msgid "Nickname"
+msgstr "昵称"
 
-msgid "Nickname:"
-msgstr "昵称:"
-
-msgid "Gender:"
-msgstr "性别:"
+msgid "Gender"
+msgstr "性别"
 
 msgid "Male"
 msgstr "男"
@@ -1037,11 +1035,8 @@ msgstr "女"
 msgid "Secret"
 msgstr "保密"
 
-msgid "Email:"
-msgstr "邮箱:"
-
-msgid "Bio:"
-msgstr "签名:"
+msgid "Bio"
+msgstr "签名"
 
 msgid "Confirm"
 msgstr "确定"
@@ -1108,5 +1103,9 @@ msgid "Content"
 msgstr "正文"
 
 
+###############################################################################
+### 面包屑导航
 
+msgid "Fixed widget, no configurable options."
+msgstr "固定小部件，无可配置选项。"
 

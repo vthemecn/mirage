@@ -1,4 +1,10 @@
 <?php
+/**
+ * 最新文章
+ */
+
+if (!defined('ABSPATH')) exit;
+
 $config = vt_get_config();
 
 $full_width = $config['full_width'];
@@ -12,7 +18,7 @@ if($vt_list_type > 0){
 }
 ?>
 
-<div class="main-container" <?=$full_width_class?>>
+<div class="main-container" class="<?php echo esc_attr($full_width_class); ?>">
     <div class="main-widget">        
         <?= vt_theme_ad('ad_header'); ?>
 
@@ -36,7 +42,7 @@ if($vt_list_type > 0){
 
 
         <div class="main-widget">
-            <div class="media-list <?=$vt_list_type_class?>">
+            <div class="media-list <?php echo esc_attr($vt_list_type_class); ?>">
                 <?php
                 global $wpdb;
                 
@@ -84,10 +90,9 @@ if($vt_list_type > 0){
                         ORDER BY p.post_date DESC)
                     ) as combined_results
                     ORDER BY is_sticky_priority DESC, post_date DESC
-                    LIMIT $offset, $posts_per_page
+                    LIMIT %d, %d
                 ";
-                
-                $posts = $wpdb->get_results($sql);
+                $posts = $wpdb->get_results($wpdb->prepare($sql, $offset, $posts_per_page));
                 ?>
                 
                 <?php if ( !empty($posts) ) : ?>
@@ -100,8 +105,8 @@ if($vt_list_type > 0){
                     ?>
                 <?php else: ?>
                     <div class="no-content">
-                        <img src="<?php bloginfo('template_url'); ?>/assets/images/empty.png">
-                        <p><?php echo __('暂无内容','vt'); ?></p>
+                        <img src="<?php echo esc_url(bloginfo('template_url') . '/assets/images/empty.png'); ?>" alt="">
+                        <p><?php echo esc_html(__('No Content','vt')); ?></p>
                     </div>
                 <?php endif; ?>  
             </div>
@@ -133,16 +138,6 @@ if($vt_list_type > 0){
         // 计算总页数
         $max_num_pages = ceil($total_posts / $posts_per_page);
 
-        // 显示分页
-        // the_posts_pagination(array(
-        //     'current' => $paged,
-        //     'total' => $max_num_pages,
-        //     'mid_size' => 2,
-        //     'prev_text' => '<',
-        //     'next_text' => '>',
-        //     'screen_reader_text' => ' ',
-        //     'aria_label' => "",
-        // ));
         $pagination = paginate_links([
             'current'   => $paged,
             'total'     => $max_num_pages,
@@ -172,5 +167,3 @@ if($vt_list_type > 0){
     <?php endif; ?>
 
 </div>
-
-

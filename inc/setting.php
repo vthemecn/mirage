@@ -1,5 +1,12 @@
 <?php
+/**
+ * Copyright (c) vtheme.cn
+ *
+ * @author vthemecn <mail@vtheme.cn>
+ * @link https://vtheme.cn
+ */
 
+if (!defined('ABSPATH')) exit;
 
 vt_footer_check();
 
@@ -31,16 +38,8 @@ add_action('wp_enqueue_scripts', 'vt_custom_js_and_css');
 function add_theme_support_all()
 {
     //文章编辑页，没有页面属性选择模板，添加注释 Template Name
-
-    // 新的 WordPress 网页标题设置方法
     add_theme_support('title-tag');
-
-    /* Enable support for Post Thumbnails on posts and pages.
-     * @link https://developer.wordpress.org/themes/functionality/featured-images-post-thumbnails/
-     */
     add_theme_support('post-thumbnails');
-
-    // Set post thumbnail size.
     set_post_thumbnail_size(1200, 9999);
 }
 add_action('after_setup_theme', 'add_theme_support_all');
@@ -205,7 +204,7 @@ if(vt_get_config('editor_revision', 1) == 0){
 }
 
 /**
- * 自定义图片名称
+ * 自定义图片名称 upload rename
  */
 add_filter('wp_handle_upload_prefilter', 'vt_upload_filter');
 function vt_upload_filter($file)
@@ -221,7 +220,9 @@ function vt_upload_filter($file)
 }
 
 
-
+/**
+ * 自定义 SMTP
+ */
 if (vt_get_config('smtp_is_on', 0) == 1) {
     add_action('phpmailer_init', 'mail_smtp');
     function mail_smtp($phpmailer)
@@ -264,20 +265,15 @@ if(vt_get_config('attempts_is_on', 0)){
     add_filter('authenticate', 'vt_authenticate_action', 1, 3);
 }
 
+/**
+ * 登录前置拦截：达到失败上限直接拒绝登录
+ */
 function vt_authenticate_action($user, $username, $password){
-    // 如果已经认证失败（密码错误等），记录失败次数
-    if (is_wp_error($user)) {
-        return $user;
-    }
-    
-    $ip = $_SERVER['REMOTE_ADDR'];
+    $ip = get_real_client_ip();
     $transient_key = 'vt_login_failed_' . md5($ip);
-    $failed_count = get_transient($transient_key);
+    $failed_count = intval(get_transient($transient_key));
 
-    // 确保是整数类型
-    $failed_count = intval($failed_count);
-    
-    // 如果失败次数达到上限，阻止登录
+    // 失败次数到达阈值，直接拦截登录请求
     if ($failed_count >= 20) {
         remove_filter('authenticate', 'wp_authenticate_username_password', 20, 3);
         remove_filter('authenticate', 'wp_authenticate_email_password', 20, 3);
@@ -286,10 +282,28 @@ function vt_authenticate_action($user, $username, $password){
             __('Too many failures. Wait 1 hour', 'vt')
         );
     }
-    
+
     return $user;
 }
 
+/**
+ * 登录失败时，累加失败计数
+ */
+function vt_login_failed_action($username){
+    $ip = get_real_client_ip();
+    $transient_key = 'vt_login_failed_' . md5($ip);
+    $failed_count = get_transient($transient_key);
+
+    if ($failed_count === false) {
+        $failed_count = 0;
+    }
+
+    set_transient(
+        $transient_key,
+        intval($failed_count) + 1,
+        HOUR_IN_SECONDS
+    );
+}
 /**
  * 记录登录失败次数
  * 使用 transient 存储，1 小时后自动过期
@@ -298,23 +312,6 @@ if(vt_get_config('attempts_is_on', 0)){
     add_action('wp_login_failed', 'vt_login_failed_action');
 }
 
-function vt_login_failed_action($username){
-    $ip = $_SERVER['REMOTE_ADDR'];
-    $transient_key = 'vt_login_failed_' . md5($ip);
-    $failed_count = get_transient($transient_key);
-    
-    // 如果没有记录或不存在，初始化为 0
-    if ($failed_count === false) {
-        $failed_count = 0;
-    }
-    
-    // 增加失败次数并设置 1 小时过期
-    set_transient(
-        $transient_key, 
-        intval($failed_count) + 1, 
-        HOUR_IN_SECONDS // 3600 秒，1 小时
-    );
-}
 
 /**
  * 登录框摇晃
@@ -601,3 +598,51 @@ add_filter('pre_comment_on_post', function(){
     }
     wp_die(esc_html__('Please enable JavaScript to post comments.', 'vt'));
 });
+
+
+// 屏蔽WP原生用户枚举接口
+add_filter('rest_endpoints', function($endpoints) {
+    if (isset($endpoints['/wp/v2/users'])) {
+        unset($endpoints['/wp/v2/users']);
+    }
+    if (isset($endpoints['/wp/v2/users/(?P<id>[\d]+)'])) {
+        unset($endpoints['/wp/v2/users/(?P<id>[\d]+)']);
+    }
+    if (isset($endpoints['/wp/v2/comments'])) {
+        unset($endpoints['/wp/v2/comments']);
+    }
+    if (isset($endpoints['/wp/v2/comments/(?P<id>[\d]+)'])) {
+        unset($endpoints['/wp/v2/comments/(?P<id>[\d]+)']);
+    }
+    return $endpoints;
+});
+
+// 关闭XML-RPC防暴力破解
+add_filter('xmlrpc_enabled', '__return_false');
+
+// 移除版本号暴露
+remove_action('wp_head', 'wp_generator');
+
+// Cookie安全加固
+add_filter('auth_cookie_secure', '__return_true');
+add_filter('auth_cookie_samesite', function() { return 'Lax'; });
+
+
+/**
+ * 这个地方是为了让未登录用户查看评论后可看内容而设置的
+ * 考虑移除
+ */
+if ( ! is_admin() ) {
+    add_action('init', function () {
+        if ( session_id() ) return;
+        
+        session_start([
+            'cookie_httponly'  => true,
+            'cookie_secure'    => is_ssl(),
+            'cookie_samesite'  => 'Lax', // 防御CSRF 关键配置
+            'use_strict_mode'  => true,  // 禁止复用未初始化的session id，会话固定防护
+            'cache_limiter'    => ''     // 避免缓存头冲突
+        ]);
+    }, 1);
+}
+

@@ -1,5 +1,14 @@
 <?php
 /**
+ * Copyright (c) vtheme.cn
+ *
+ * @author vthemecn <mail@vtheme.cn>
+ * @link https://vtheme.cn
+ */
+
+if (!defined('ABSPATH')) exit;
+
+/**
  * 文章自定义字段管理
  */
 
@@ -23,8 +32,8 @@ function vt_basic_setting_callback($post) {
     wp_nonce_field('vt_basic_nonce', 'vt_basic_nonce_field');
     
     // 获取现有值
-    $full_width = get_post_meta($post->ID, '_vt_article_full_width', true);
-    $show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
+    $full_width = esc_attr( get_post_meta($post->ID, '_vt_article_full_width', true) );
+    $show_table = esc_attr( get_post_meta($post->ID, '_vt_article_show_table', true) );
     
     echo '<p>
             <label for="vt_article_full_width">

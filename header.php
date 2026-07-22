@@ -1,4 +1,6 @@
 <?php
+if (!defined('ABSPATH')) exit;
+
 /**
  * Copyright (c) vtheme.cn
  *
@@ -14,6 +16,8 @@ $is_dark_mode = $dark_mode_config['is_dark_mode'];
 $dark_mode_class = $dark_mode_config['dark_mode_class'];
 
 $sticky_header = vt_get_config('sticky_header', false) ? 'sticky-header' : '';
+
+$current_user = wp_get_current_user();
 ?>
 
 
@@ -23,7 +27,7 @@ $sticky_header = vt_get_config('sticky_header', false) ? 'sticky-header' : '';
 <head>
     <meta charset="<?php bloginfo('charset'); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="api-url" content="<?php echo home_url() ?>">
+    <meta name="api-url" content="<?php echo esc_url(home_url()); ?>">
     <?php wp_head(); ?>
 
     <?php
@@ -31,36 +35,30 @@ $sticky_header = vt_get_config('sticky_header', false) ? 'sticky-header' : '';
     require_once THEME_DIR . '/templates/css.php';
     ?>
 
-    <link rel="stylesheet" type="text/css" href="<?= THEME_URL; ?>/assets/lib/fontawesome/css/fontawesome.min.css" />
-    <link rel="stylesheet" type="text/css" href="<?= THEME_URL; ?>/assets/lib/fontawesome/css/solid.min.css" />
+    <link rel="stylesheet" type="text/css" href="<?php echo esc_url(THEME_URL); ?>/assets/lib/fontawesome/css/fontawesome.min.css" />
+    <link rel="stylesheet" type="text/css" href="<?php echo esc_url(THEME_URL); ?>/assets/lib/fontawesome/css/solid.min.css" />
 
-    <link rel="stylesheet" type="text/css" href="<?php bloginfo('template_url'); ?>/assets/lib/swiper/swiper-bundle.min.css" />
-    <script src="<?php bloginfo('template_url'); ?>/assets/lib/swiper/swiper-bundle.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="<?php echo esc_url(get_template_directory_uri()); ?>/assets/lib/swiper/swiper-bundle.min.css" />
+    <script src="<?php echo esc_url(get_template_directory_uri()); ?>/assets/lib/swiper/swiper-bundle.min.js"></script>
 </head>
 
 
-<body class="<?php echo $dark_mode_class ?>" <?=$sticky_header?> >
+<body class="<?php echo esc_attr($dark_mode_class); ?> <?php echo esc_attr($sticky_header); ?>" >
     
     <?php wp_body_open(); ?>
 
-    <?php
-    global $current_user;
-    // get_currentuserinfo();
-    wp_get_current_user();
-    ?>
-
     <header class="header mobile">
         <div class="header-nav">
-            <a href="<?php bloginfo('url') ?>" class="logo" title="" rel="home">
+            <a href="<?php echo esc_url(home_url('/')); ?>" class="logo" title="" rel="home">
                 <?php if(vt_get_config('site_logo', '') == ''):?>
-                    <?=get_bloginfo('name')?>
+                    <?php echo esc_html(get_bloginfo('name')); ?>
                 <?php else: ?>
-                    <img light src="<?= vt_get_config('site_logo', ''); ?>" alt="<?php bloginfo('name') ?>">
-                    <img darkness src="<?= vt_get_config('site_logo_darkness', ''); ?>" alt="<?php bloginfo('name') ?>">
+                    <img light src="<?php echo esc_url(vt_get_config('site_logo', '')); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>">
+                    <img darkness src="<?php echo esc_url(vt_get_config('site_logo_darkness', '')); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>">
                 <?php endif; ?>
             </a>
             <?php if(vt_get_config('dark_mode_type', 2) != 0): ?>
-            <a class="top-nav-button dark-mode-button  <?php echo $is_dark_mode ? 'dark' : '' ?>">
+            <a class="top-nav-button dark-mode-button  <?php echo esc_attr($is_dark_mode ? 'dark' : ''); ?>">
                 <i class="fa-solid fa-sun sun"></i>
                 <i class="fa-solid fa-moon moon"></i>
             </a>
@@ -71,18 +69,6 @@ $sticky_header = vt_get_config('sticky_header', false) ? 'sticky-header' : '';
             <a class="top-nav-button menu-button" href="javascript:;">
                 <i class="fa-solid fa-bars"></i>
             </a>
-            <?php /* if (!$current_user->ID && vt_get_config('is_show_login_register', true)) : ?>
-                <a class="top-nav-button login-button open-login-dialog" href="javascript:;">
-                    <i class="fa-solid fa-right-to-bracket"></i>
-                </a>
-            <?php endif */ ?>
-            
-            <?php /* if ($current_user->ID) : ?>
-                <?php $avatar = vt_get_custom_avatar_url($current_user->ID) ?>
-                <a class="top-nav-button header-top-avatar" href="javascript:;">
-                    <img src="<?php echo $avatar ?>" alt="">
-                </a>
-            <?php endif */ ?>
         </div>
 
 
@@ -97,29 +83,29 @@ $sticky_header = vt_get_config('sticky_header', false) ? 'sticky-header' : '';
 
                 <?php if ($current_user->ID) : ?>
                     <?php
-                    $nickname = get_user_meta($current_user->ID, 'nickname', true);
-                    $description = get_user_meta($current_user->ID, 'description', true);
+                    $nickname = esc_html(get_user_meta($current_user->ID, 'nickname', true));
+                    $description = esc_html(get_user_meta($current_user->ID, 'description', true));
                     $avatar = vt_get_custom_avatar_url($current_user->ID);
                     ?>
                     <div class="user-widget-mobile">
                         <div class="user-header">
-                            <?php echo get_avatar($current_user->ID, 80, '', '', ''); ?>
+                            <?php echo get_avatar($current_user->ID, 80); ?>
                             <div class="user-meta">
-                                <div class="user-nickname"><?php echo $nickname ?></div>
+                                <div class="user-nickname"><?php echo $nickname; ?></div>
                             </div>
                         </div>
                         <div class="user-links-widget">
-                            <a href="<?php bloginfo('url') ?>/account">
-                                <i class="fa-solid fa-user"></i><?= __('Profile','vt') ?>
+                            <a href="<?php echo esc_url(home_url('/account')); ?>">
+                                <i class="fa-solid fa-user"></i><?php echo esc_html(__('Profile','vt')); ?>
                             </a>
                                 
-                            <?php if (in_array('administrator', $current_user->roles)) :?>
-                                <a href="<?php bloginfo('url') ?>/wp-admin/index.php">
-                                    <i class="fa-solid fa-gauge"></i><?= __('Dashboard','vt') ?>
+                            <?php if (user_can($current_user, 'manage_options')) :?>
+                                <a href="<?php echo esc_url(admin_url()); ?>">
+                                    <i class="fa-solid fa-gauge"></i><?php echo esc_html(__('Dashboard','vt')); ?>
                                 </a>
                             <?php endif ?>
-                            <a href="<?php echo wp_logout_url($current_url); ?>">
-                                <i class="fa-solid fa-right-from-bracket"></i><?= __('Logout','vt') ?>
+                            <a href="<?php echo esc_url(wp_logout_url($current_url)); ?>">
+                                <i class="fa-solid fa-right-from-bracket"></i><?php echo esc_html(__('Logout','vt')); ?>
                             </a>
                         </div>
                     </div>
@@ -127,9 +113,9 @@ $sticky_header = vt_get_config('sticky_header', false) ? 'sticky-header' : '';
                     <?php if ( get_option('users_can_register') ): ?>
                         <div class="user-widget-mobile">
                             <div class="user-header login-button open-login-dialog">
-                                <?php echo get_avatar($current_user->ID, 80, '', '', ''); ?>
+                                <?php echo get_avatar($current_user->ID, 80); ?>
                                 <div class="user-meta">
-                                    <div class="user-nickname" style="cursor: pointer;"><?php _e('请登录', 'vt') ?></div>
+                                    <div class="user-nickname" style="cursor: pointer;"><?php echo esc_html(__('请登录', 'vt')); ?></div>
                                     <div class="user-more"></div>
                                 </div>
                             </div>
@@ -160,8 +146,6 @@ $sticky_header = vt_get_config('sticky_header', false) ? 'sticky-header' : '';
                     'depth'             => 4, 
                     'walker'            => new MyMenu()
                 ));
-
-                // echo str_replace('sub-menu', 'select', $nav_str);
                 echo $nav_str;
                 ?>
             </div>
@@ -170,13 +154,13 @@ $sticky_header = vt_get_config('sticky_header', false) ? 'sticky-header' : '';
         <!-- 移动端搜索对话框 -->
         <div class="mobile-search-modal modal" id="search-modal-dialog">
             <div class="modal-dialog">
-                <form action="/" method="get">
-                    <div class="modal-header"><?= __('Search','vt')?></div>
+                <form action="<?php echo esc_url(home_url('/')); ?>" method="get">
+                    <div class="modal-header"><?php echo esc_html(__('Search','vt')); ?></div>
                     <div class="field field-text">
-                        <input type="text" name="s" value="" placeholder="<?= __('Search','vt')?>...">
+                        <input type="text" name="s" value="" placeholder="<?php echo esc_attr(__('Search','vt')); ?>...">
                     </div>
                     <div class="field field-button">
-                        <button type="submit" class=""><?= __('Search','vt')?></button>
+                        <button type="submit" class=""><?php echo esc_html(__('Search','vt')); ?></button>
                     </div>
                 </form>
                 <a class="modal-close-button" href="javascript:;">
@@ -190,12 +174,12 @@ $sticky_header = vt_get_config('sticky_header', false) ? 'sticky-header' : '';
     <!-- large screen -->
     <header class="header pc">
         <div class="header-nav">
-            <a href="<?php bloginfo('url') ?>" class="logo" title="" rel="home">
+            <a href="<?php echo esc_url(home_url('/')); ?>" class="logo" title="" rel="home">
                 <?php if(vt_get_config('site_logo', '') == ''):?>
-                    <?=get_bloginfo('name')?>
+                    <?php echo esc_html(get_bloginfo('name')); ?>
                 <?php else: ?>
-                    <img light src="<?= vt_get_config('site_logo', ''); ?>" alt="<?php bloginfo('name') ?>">
-                    <img darkness src="<?= vt_get_config('site_logo_darkness', ''); ?>" alt="<?php bloginfo('name') ?>">
+                    <img light src="<?php echo esc_url(vt_get_config('site_logo', '')); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>">
+                    <img darkness src="<?php echo esc_url(vt_get_config('site_logo_darkness', '')); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>">
                 <?php endif; ?>
             </a>
 
@@ -221,7 +205,6 @@ $sticky_header = vt_get_config('sticky_header', false) ? 'sticky-header' : '';
                 'depth'             => '4', 
                 'walker'            => new MyMenu()   
             ));
-            
             echo $nav_str;
             ?>
             
@@ -231,51 +214,50 @@ $sticky_header = vt_get_config('sticky_header', false) ? 'sticky-header' : '';
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </a>
                 <?php if(vt_get_config('dark_mode_type', 2) != 0): ?>
-                    <a class="nav-button dark-mode-button  <?php echo $is_dark_mode ? 'dark' : '' ?>">
+                    <a class="nav-button dark-mode-button  <?php echo esc_attr($is_dark_mode ? 'dark' : ''); ?>">
                         <i class="fa-solid fa-sun sun"></i>
                         <i class="fa-solid fa-moon moon"></i>
                     </a>
                 <?php endif; ?>
                 
                 <?php if ( get_option('users_can_register') && !$current_user->ID ) : ?>
-                    <a href="javascript:;" class="button login-button open-login-dialog"><?= __('Login','vt')?></a>
+                    <a href="javascript:;" class="button login-button open-login-dialog"><?php echo esc_html(__('Login','vt')); ?></a>
                 <?php endif ?>
             </div>
 
 
             <?php if ($current_user->ID) : ?>
-                <?php // $avatar = vt_get_custom_avatar_url($current_user->ID) ?>
                 <div class="header-top-profile">
                     <a href="javascript:;" class="header-top-avatar">
-                        <?php echo get_avatar($current_user->ID, 80, '', '', ''); ?>
+                        <?php echo get_avatar($current_user->ID, 80); ?>
                     </a>
 
                     <!-- 用户登录后的弹窗 -->
                     <?php
-                    $nickname = get_user_meta($current_user->ID, 'nickname', true);
-                    $description = get_user_meta($current_user->ID, 'description', true);
+                    $nickname = esc_html(get_user_meta($current_user->ID, 'nickname', true));
+                    $description = esc_html(get_user_meta($current_user->ID, 'description', true));
                     ?>
                     <div class="user-widget">
                         <div class="user-header">
-                            <?php echo get_avatar($current_user->ID, 80, '', '', ''); ?>
+                            <?php echo get_avatar($current_user->ID, 80); ?>
                             <div class="user-meta">
-                                <div class="user-nickname"><?php echo $nickname ?></div>
-                                <div class="user-more"><?php echo $description ?></div>
+                                <div class="user-nickname"><?php echo $nickname; ?></div>
+                                <div class="user-more"><?php echo $description; ?></div>
                             </div>
                         </div>
                         <div class="user-links-widget">
-                            <a href="<?php bloginfo('url') ?>/account">
-                                <i class="fa-solid fa-user"></i><?= __('Profile','vt') ?>
+                            <a href="<?php echo esc_url(home_url('/account')); ?>">
+                                <i class="fa-solid fa-user"></i><?php echo esc_html(__('Profile','vt')); ?>
                             </a>
 
-                            <?php if (in_array('administrator', $current_user->roles)) :?>
-                                <a href="<?php bloginfo('url') ?>/wp-admin/index.php">
-                                    <i class="fa-solid fa-gauge"></i><?= __('Dashboard','vt') ?>
+                            <?php if (user_can($current_user, 'manage_options')) :?>
+                                <a href="<?php echo esc_url(admin_url()); ?>">
+                                    <i class="fa-solid fa-gauge"></i><?php echo esc_html(__('Dashboard','vt')); ?>
                                 </a>
                             <?php endif ?>
                             
-                            <a href="<?php echo wp_logout_url($current_url); ?>">
-                                <i class="fa-solid fa-right-from-bracket"></i><?= __('Logout','vt') ?>
+                            <a href="<?php echo esc_url(wp_logout_url($current_url)); ?>">
+                                <i class="fa-solid fa-right-from-bracket"></i><?php echo esc_html(__('Logout','vt')); ?>
                             </a>
                         </div>
                     </div>
@@ -288,13 +270,11 @@ $sticky_header = vt_get_config('sticky_header', false) ? 'sticky-header' : '';
             <div class="close-widget">
                 <a href="javascript:;"><i class="fa-solid fa-xmark"></i></a>
             </div>
-            <form method="get" class="search" action="/">
-                <input class="keyword" type="text" name="s" placeholder="<?= __('Search','vt')?>..." value="<?php echo get_search_query(); ?>">
+            <form method="get" class="search" action="<?php echo esc_url(home_url('/')); ?>">
+                <input class="keyword" type="text" name="s" placeholder="<?php echo esc_attr(__('Search','vt')); ?>..." value="<?php echo esc_attr(get_search_query()); ?>">
                 <button class="button search-button" type="submit">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
             </form>
         </div>
     </header>
-
-    

@@ -6,6 +6,8 @@
  * @link https://vtheme.cn
  */
 
+if (!defined('ABSPATH')) exit;
+
 /*
 工作原理说明：
 - 用户访问 /user/123/posts
@@ -22,7 +24,15 @@
 */
 
 
-if (!defined('ABSPATH')) exit;
+/**
+ * 切换主题时刷新重写规则
+ */
+function vt_after_switch_theme_flush_rewrite() {
+    vt_add_rewrite_rules();
+    flush_rewrite_rules();
+}
+add_action('after_switch_theme', 'vt_after_switch_theme_flush_rewrite');
+
 
 /**
  * 添加自定义重写规则（不依赖 WordPress 页面）
@@ -64,6 +74,7 @@ function vt_add_rewrite_rules() {
 }
 add_action('init', 'vt_add_rewrite_rules');
 
+
 /**
  * 让 WordPress 识别自定义查询变量
  */
@@ -79,6 +90,7 @@ function vt_add_query_vars($vars) {
 }
 add_filter('query_vars', 'vt_add_query_vars');
 
+
 /**
  * 根据查询变量直接加载模板文件（不依赖 WordPress 页面）
  */
@@ -89,19 +101,30 @@ function vt_template_redirect() {
     if (isset($wp_query->query_vars['vt_account']) && get_query_var('vt_account')) {
         // 仅登录用户可访问
         if (!is_user_logged_in()) {
-            wp_redirect(home_url());
+            wp_redirect(esc_url(home_url()), 302);
             exit;
         }
         
         $action = get_query_var('action', 'edit');
-        
-        // 根据 action 参数加载对应的模板文件
-        $template_path = THEME_DIR . '/templates/account/' . sanitize_key($action) . '.php';
+        // 白名单：填写 templates/account 下所有模板文件名（无后缀）
+        $allowed_actions = [ 'edit', 'like', 'star', 'tab'];
 
-        if (file_exists($template_path)) {
-            include $template_path;
-            exit; // 终止 WordPress 默认加载流程
+        // 不在白名单直接跳转首页
+        if (!in_array($action, $allowed_actions, true)) {
+            wp_redirect(esc_url(home_url()), 302);
+            exit;
         }
+        
+        $template_path = THEME_DIR . '/templates/account/' . sanitize_key($action) . '.php';
+        // 增加 is_file 防止文件夹欺骗
+        if (file_exists($template_path) && is_file($template_path)) {
+            include $template_path;
+            exit;
+        }
+
+        // 文件不存在统一跳首页
+        wp_redirect(esc_url(home_url()), 302);
+        exit;
     }
 
     /*
@@ -127,22 +150,6 @@ function vt_template_redirect() {
 }
 add_action('template_redirect', 'vt_template_redirect');
 
-/**
- * 插件激活时刷新重写规则
- */
-function vt_activate_rewrite() {
-    vt_add_rewrite_rules();
-    flush_rewrite_rules();
-}
-register_activation_hook(THEME_DIR . 'captain.php', 'vt_activate_rewrite');
-
-/**
- * 插件停用时刷新重写规则
- */
-function vt_deactivate_rewrite() {
-    flush_rewrite_rules();
-}
-register_deactivation_hook(THEME_DIR . 'captain.php', 'vt_deactivate_rewrite');
 
 /**
  * 主题激活后自动刷新重写规则

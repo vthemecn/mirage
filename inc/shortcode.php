@@ -1,4 +1,13 @@
 <?php
+/**
+ * Copyright (c) vtheme.cn
+ *
+ * @author vthemecn <mail@vtheme.cn>
+ * @link https://vtheme.cn
+ */
+
+if (!defined('ABSPATH')) exit;
+
 
 /**
  * @param  $atts    shortcode 的各个参数
@@ -6,15 +15,13 @@
  * @return          html string
  */
 function test_shortcode($atts, $content = null){
-    // 使用 extract 函数解析标签内的参数
-    extract(shortcode_atts(array( "title" => '标题' ), $atts));
-
+    $args = shortcode_atts(array( "title" => '标题' ), $atts);
+    $title = esc_html($args['title']);
+    $inner = wp_kses_post($content);
 
     return '<div class="myshortcode">
             <h3>'. $title .'</h3>
-            <p>
-                '. $content .'
-            </p>
+            <p>'. $inner .'</p>
         </div>';
 }
  
@@ -30,6 +37,8 @@ function comment_visible_shortcode($atts, $content = null) {
     if (is_user_logged_in()) {
         // 已登录用户：检查是否有评论
         global $current_user, $post;
+        if ( empty($post->ID) ) return '';
+
         $user_email = $current_user->user_email;
         $comment_count = get_comments([
             'post_id' => $post->ID,
@@ -42,14 +51,17 @@ function comment_visible_shortcode($atts, $content = null) {
                         <div class="privilege-indicator"><i class="fa-solid fa-lock"></i>评论可见</div>' . do_shortcode($content) . '</div>';
         }
     } else {
-        // 未登录用户：通过 Cookie 检查是否评论过（需配合评论时设置 Cookie）
-        if (isset($_COOKIE['comment_author_' . COOKIEHASH])) {
+        // 未登录游客：检查当前会话是否在此文章发表过评论
+        global $post;
+        // if ( ! session_id() ) session_start();
+        $session_key = 'comment_unlock_article_'.$post->ID;
+        if ( !empty($_SESSION[$session_key]) ) {
             return '<div class="privilege-content-wrapper comment-required">
                         <div class="privilege-indicator"><i class="fa-solid fa-lock"></i>评论可见</div>' . do_shortcode($content) . '</div>';
         }
     }
 
-    return '<div class="privilege-content-wrapper comment-required">
+    return json_encode($_SESSION) . '<div class="privilege-content-wrapper comment-required">
         <div class="privilege-indicator"><i class="fa-solid fa-lock"></i>评论可见</div>
         <div class="privilege-content">
             <div class="privilege-title">
@@ -164,3 +176,36 @@ function custom_clean_excerpt($content) {
     return trim($content);
 }
 add_filter('get_the_excerpt', 'custom_clean_excerpt', 5);
+
+
+add_filter('the_excerpt', 'vt_clean_the_excerpt', 1);
+function vt_clean_the_excerpt($content) {
+    $protected = ['login', 'vip', 'comment'];
+
+    // 循环移除保护短代码（简单场景可用；复杂嵌套短代码无法完美正则处理）
+    foreach ($protected as $shortcode) {
+        // 移除成对短代码内容
+        $pattern = '/\[' . preg_quote($shortcode, '/') . '\].*?\[\/' . preg_quote($shortcode, '/') . '\]/s';
+        while (preg_match($pattern, $content)) {
+            $content = preg_replace($pattern, '', $content);
+        }
+        // 移除孤立自闭合短代码
+        $content = preg_replace('/\[' . preg_quote($shortcode, '/') . '\]/', '', $content);
+    }
+
+    $content = strip_shortcodes($content);
+    $content = wp_strip_all_tags($content);
+
+    return trim($content);
+}
+
+
+add_action('comment_post', function($comment_id, $approved, $commentdata){
+    // 仅游客评论
+    if( empty($commentdata['user_id']) ){
+        if ( ! session_id() ) session_start();
+        // 标记当前会话在此文章已评论
+        $key = 'comment_unlock_article_'.$commentdata['comment_post_ID'];
+        $_SESSION[$key] = true;
+    }
+},10,3);

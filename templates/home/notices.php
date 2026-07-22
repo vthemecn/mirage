@@ -1,4 +1,6 @@
 <?php
+if (!defined('ABSPATH')) exit;
+
 $config = vt_get_config();
 
 $notice_items = vt_get_config('notice_items');
@@ -13,7 +15,11 @@ $notice_target = vt_get_config('notice_target') ? 'target="_blank"' : '';
 		<div class="scroll-container">
 			<div class="notice-widget">
 				<?php foreach ($notice_items as $k => $v) : ?>
-					<div class="notice-item"><a href="<?=$v['link']?>" <?=$notice_target?>><?=$v['title']?></a></div>
+					<div class="notice-item">
+                        <a href="<?php echo esc_url($v['link']); ?>" <?php echo esc_attr($notice_target); ?>>
+                            <?php echo esc_html($v['title']); ?>
+                        </a>
+                    </div>
 				<?php endforeach; ?>
 			</div>
 		</div>

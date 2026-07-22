@@ -8,6 +8,8 @@
 
 namespace vtheme\common;
 
+if (!defined('ABSPATH')) exit;
+
 class UserStat {
 
     /**

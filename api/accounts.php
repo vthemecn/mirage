@@ -10,7 +10,6 @@ namespace vtheme\api;
 
 if (!defined('ABSPATH')) exit;
 
-
 class Accounts {
 
     public function __construct() {
@@ -90,7 +89,7 @@ class Accounts {
      */
     private function checkEmailThrottle($email) {
         // 获取客户端 IP
-        $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+        $ip = get_real_client_ip();
         
         // --- 1. IP 每日限制 (防暴力刷) ---
         $ip_count_key = 'email_throttle_ip_' . md5($ip);
@@ -126,7 +125,7 @@ class Accounts {
      */
     private function recordEmailSent($email) {
         // 获取客户端 IP
-        $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+        $ip = get_real_client_ip();
         
         // 1. 增加 IP 发送计数（每日限制）
         $ip_count_key = 'email_throttle_ip_' . md5($ip);
@@ -143,13 +142,15 @@ class Accounts {
         set_transient($email_count_key, $new_count, DAY_IN_SECONDS);
     }
     
+
     /**
-     * 用户登录接口 (极简版：内置IP限流 + 模糊错误信息)
+     * 用户登录接口
      */
     public function login(\WP_REST_Request $request) {
-        $username = sanitize_text_field($request->get_param('username'));
+        // 去掉sanitize篡改用户名，仅trim，保证账号匹配准确
+        $username = trim($request->get_param('username'));
         $password = $request->get_param('password');
-        
+
         // 验证输入
         if (empty($username) || empty($password)) {
             return new \WP_REST_Response([
@@ -159,17 +160,24 @@ class Accounts {
                 ]
             ], 400);
         }
-        
-        // --- 极简限流逻辑开始 ---
-        // 1. 获取客户端IP（优先获取代理后的真实IP）
-        $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'unknown';
-        
-        // 2. 定义限流Key（限制该IP每分钟最多尝试5次）
-        $throttle_key = 'vt_login_limit_' . md5($ip);
-        $current_attempts = get_transient($throttle_key) ?: 0;
-        
-        // 3. 如果超过10次，直接拦截
-        if ($current_attempts >= 10) {
+
+        // --- 限流逻辑（已修复全部BUG） ---
+        // 获取真实客户端IP
+        $ip = get_real_client_ip();
+
+        // 双维度限流：IP + 账号（防代理池暴力扫号）
+        $ip_throttle_key = 'vt_login_limit_' . md5($ip);
+        $user_throttle_key = 'vt_login_user_limit_' . md5($username);
+
+        $ip_current_attempts = get_transient($ip_throttle_key) ?: 0;
+        $user_current_attempts = get_transient($user_throttle_key) ?: 0;
+
+        $max_ip_attempts = 10;
+        $max_user_attempts = 8;
+        $lock_ttl = 300;
+
+        // 任意维度超限直接拦截
+        if ($ip_current_attempts >= $max_ip_attempts || $user_current_attempts >= $max_user_attempts) {
             return new \WP_REST_Response([
                 'error' => [
                     'code' => 'too_many_attempts',
@@ -177,22 +185,28 @@ class Accounts {
                 ]
             ], 429);
         }
-        // --- 极简限流逻辑结束 ---
 
-        // 尝试登录用户
-        $credentials = array(
-            'user_login' => $username,
-            'user_password' => $password,
-            'remember' => true
-        );
-        
-        $user = wp_signon($credentials, false);
-        
+        // 官方兼容认证逻辑，无参数报错
+        $user = wp_authenticate($username, $password);
+
         if (is_wp_error($user)) {
-            // 登录失败：增加该IP的失败次数，并设置60秒过期
-            set_transient($throttle_key, $current_attempts + 1, 300);
+            // 【安全备忘】：此处增加随机延迟（100毫秒 - 300毫秒），干扰时序攻击
+            usleep(rand(100000, 300000)); 
 
-            // 安全修复：统一返回模糊错误信息，防止黑客枚举账号
+            if ($ip_current_attempts === 0) {
+                set_transient($ip_throttle_key, 1, $lock_ttl);
+            } else {
+                set_transient($ip_throttle_key, $ip_current_attempts + 1, $lock_ttl);
+            }
+            
+            // 账号限流同步修改
+            if ($user_current_attempts === 0) {
+                set_transient($user_throttle_key, 1, $lock_ttl);
+            } else {
+                set_transient($user_throttle_key, $user_current_attempts + 1, $lock_ttl);
+            }
+
+            // 保留模糊错误，防止账号枚举
             return new \WP_REST_Response([
                 'error' => [
                     'code' => 'login_failed',
@@ -200,26 +214,21 @@ class Accounts {
                 ]
             ], 401);
         }
-        
-        // 登录成功：清除该IP的限流计数
-        delete_transient($throttle_key);
-        
-        // 设置 WordPress 原生认证 Cookie（用于后台和传统页面访问）
+
+        // 登录成功：清空双维度限流
+        delete_transient($ip_throttle_key);
+        delete_transient($user_throttle_key);
+
         \wp_set_auth_cookie($user->ID, true);
-        
-        // 生成 JWT token（用于 REST API 认证）
-        $jwt_token = v_generate_jwt_token($user->ID);
-        
-        // 返回用户资源本身
+
+        // 隐藏明文邮箱，保护用户隐私
         return new \WP_REST_Response([
             'user_id' => $user->ID,
-            'username' => $user->user_login,
-            'email' => $user->user_email,
-            'access_token' => $jwt_token
+            'username' => $user->user_login
         ], 200);
     }
-    
 
+   
     /**
      * 用户注册接口
      */
@@ -229,12 +238,33 @@ class Accounts {
                 'error' => ['code' => 'register_closed', 'message' => __('Registration is closed', 'vt')]
             ], 403);
         }
-        
-        $username = sanitize_text_field($request->get_param('username'));
-        $email = sanitize_email($request->get_param('email'));
+
+        // 双维度限流
+        $ip = get_real_client_ip();
+        $email_param = sanitize_email($request->get_param('email'));
+
+        $ip_reg_key = 'vt_reg_limit_' . md5($ip);
+        $email_reg_key = 'vt_reg_email_limit_' . md5($email_param);
+        $lock_ttl = 300;
+
+        $ip_reg_attempts = get_transient($ip_reg_key) ?: 0;
+        $email_reg_attempts = get_transient($email_reg_key) ?: 0;
+
+        // 同一IP每分钟最多注册3次，同一邮箱每分钟最多尝试3次
+        if ($ip_reg_attempts >= 3 || $email_reg_attempts >= 3) {
+            return new \WP_REST_Response([
+                'error' => [
+                    'code' => 'too_many_reg_attempts',
+                    'message' => __('Registration too frequent. Please try again later.', 'vt')
+                ]
+            ], 429);
+        }
+
+        $username = trim($request->get_param('username'));
+        $email = $email_param;
         $password = $request->get_param('password');
-        $verification_code = sanitize_text_field($request->get_param('verification_code'));
-        
+        $verification_code = trim($request->get_param('verification_code'));
+
         // 1. 验证输入是否为空
         if (empty($username) || empty($email) || empty($password) || empty($verification_code)) {
             return new \WP_REST_Response([
@@ -244,40 +274,23 @@ class Accounts {
                 ]
             ], 400);
         }
-        
+
         // 2. 验证密码强度
-        if (strlen($password) < 6) {
+        if (strlen($password) < 8) {
             return new \WP_REST_Response([
                 'error' => [
                     'code' => 'weak_password',
-                    'message' => __('Password must be at least 6 characters long', 'vt')
+                    'message' => __('Password must be at least 8 characters long', 'vt')
                 ]
             ], 400);
         }
-        
-        // 3. 先检查用户名是否已存在
-        if (username_exists($username)) {
-            return new \WP_REST_Response([
-                'error' => [
-                    'code' => 'username_exists',
-                    'message' => __('Username already exists', 'vt')
-                ]
-            ], 409);
-        }
-        
-        // 4. 再检查邮箱是否已存在
-        if (email_exists($email)) {
-            return new \WP_REST_Response([
-                'error' => [
-                    'code' => 'email_exists',
-                    'message' => __('Email has been registered', 'vt')
-                ]
-            ], 409);
-        }
-        
-        // 5. 检查验证码 (此时再验证，避免无效消耗)
+
+        // 3. 验证码先校验，减少信息泄露面
         $verification_result = vt_verify_email_verification_code($email, $verification_code);
         if (!$verification_result) {
+            usleep(rand(100000, 300000));
+            set_transient($ip_reg_key, $ip_reg_attempts + 1, $lock_ttl);
+            set_transient($email_reg_key, $email_reg_attempts + 1, $lock_ttl);
             return new \WP_REST_Response([
                 'error' => [
                     'code' => 'invalid_verification_code',
@@ -286,13 +299,29 @@ class Accounts {
             ], 400);
         }
 
-        // 6. 验证码验证通过后，立即删除，防止重放攻击
+        // 4. 检查用户名、邮箱，统一模糊提示，禁止账号枚举
+        $user_exists = username_exists($username) || email_exists($email);
+        if ($user_exists) {
+            vt_delete_user_verification_code($email);
+            set_transient($ip_reg_key, $ip_reg_attempts + 1, $lock_ttl);
+            set_transient($email_reg_key, $email_reg_attempts + 1, $lock_ttl);
+            return new \WP_REST_Response([
+                'error' => [
+                    'code' => 'account_exist',
+                    'message' => __('Validation failed, username or email may already be registered', 'vt')
+                ]
+            ], 409);
+        }
+
+        // 5. 验证码验证通过后，立即删除，防止重放攻击
         vt_delete_user_verification_code($email);
 
-        // 7. 创建新用户
+        // 6. 创建新用户
         $user_id = wp_create_user($username, $password, $email);
-        
+
         if (is_wp_error($user_id)) {
+            set_transient($ip_reg_key, $ip_reg_attempts + 1, $lock_ttl);
+            set_transient($email_reg_key, $email_reg_attempts + 1, $lock_ttl);
             return new \WP_REST_Response([
                 'error' => [
                     'code' => 'registration_failed',
@@ -301,6 +330,10 @@ class Accounts {
             ], 400);
         }
 
+        // 注册成功后，清除限流计数 ---
+        delete_transient($ip_reg_key);
+        delete_transient($email_reg_key);
+
         // 执行传统的WordPress原生登录
         $user = get_user_by('ID', $user_id);
         if ($user) {
@@ -308,20 +341,15 @@ class Accounts {
             wp_set_auth_cookie($user_id, true);
             do_action('wp_login', $user->user_login, $user);
         }
-        
-        // 生成JWT token
-        $jwt_token = v_generate_jwt_token($user_id);
-        
-        // 返回用户资源本身
+
+        // 修复：移除返回email明文
         return new \WP_REST_Response([
             'user_id' => $user_id,
-            'username' => $username,
-            'email' => $email,
-            'access_token' => $jwt_token
+            'username' => $username
         ], 201);
     }
-    
-    
+
+
     /**
      * 发送注册验证码接口
      */
@@ -355,18 +383,10 @@ class Accounts {
                     'code' => $throttle_check->get_error_code(),
                     'message' => $throttle_check->get_error_message()
                 ]
-            ], 429); // 429 Too Many Requests
+            ], 429);
         }
         
-        // 检查邮箱是否已被注册
-        if (email_exists($email)) {
-            return new \WP_REST_Response([
-                'error' => [
-                    'code' => 'email_exists',
-                    'message' => __('This email has been registered', 'vt')
-                ]
-            ], 409);
-        }
+        // ==========【安全修复】删除此处 email_exists 判断，防止邮箱枚举 ==========
         
         // 生成验证码
         $code = \vt_generate_verification_code();
@@ -381,7 +401,7 @@ class Accounts {
         $sent = wp_mail($email, $subject, $message);
         
         if ($sent) {
-            // 录发送成功，更新限流计数
+            // 记录发送成功，更新限流计数
             $this->recordEmailSent($email);
             
             return new \WP_REST_Response([
@@ -397,8 +417,9 @@ class Accounts {
         ], 500);
     }
     
+
     /**
-     * 忘记密码接口（安全修复：消除邮箱枚举 + transient缓存存储）
+     * 忘记密码接口（安全修复：消除邮箱枚举 + transient缓存存储 + 邮件失败销毁验证码）
      */
     public function forgotPassword(\WP_REST_Request $request) {
         $user_email = sanitize_email($request->get_param('email'));
@@ -420,7 +441,7 @@ class Accounts {
                     'code' => $throttle_check->get_error_code(),
                     'message' => $throttle_check->get_error_message()
                 ]
-            ], 429); // 429 Too Many Requests
+            ], 429);
         }
         
         // 获取用户数据（删除不存在404报错，防止被枚举邮箱）
@@ -433,7 +454,7 @@ class Accounts {
 
             // 重置密码验证码存入transient，10分钟自动过期
             $trans_key = 'reset_password_verification_' . md5($user_email);
-            $expiration_time = time() + 600; // 10分钟过期
+            $expiration_time = time() + 600;
 
             $data = array(
                 'code' => (string)$code,
@@ -452,18 +473,21 @@ class Accounts {
             if ($sent) {
                 // 记录发送成功，更新限流计数
                 $this->recordEmailSent($user_email);
+            } else {
+                // 【修复3】邮件发送失败，立即销毁残留验证码，避免无效验证码滞留
+                delete_transient($trans_key);
             }
         }
         
-        // 统一模糊返回：无论邮箱是否注册、发送成功与否，返回相同提示，杜绝枚举
+        // 统一模糊返回：杜绝邮箱枚举
         return new \WP_REST_Response([
             'message' => __('If the account exists, the reset verification code has been sent to your email', 'vt')
         ], 200);
     }
 
-    
+
     /**
-     * 重置密码接口
+     * 重置密码接口（最简安全修复：统一8位密码、移除自动登录）
      */
     public function resetPassword(\WP_REST_Request $request) {
         $email = sanitize_email($request->get_param('email'));
@@ -478,12 +502,13 @@ class Accounts {
                 ]
             ], 400);
         }
-        
-        if (strlen($new_password) < 6) {
+
+        // 【修复1】统一密码长度8位，和注册接口安全标准一致
+        if (strlen($new_password) < 8) {
             return new \WP_REST_Response([
                 'error' => [
                     'code' => 'weak_password',
-                    'message' => __('Password must be at least 6 characters long', 'vt')
+                    'message' => __('Password must be at least 8 characters long', 'vt')
                 ]
             ], 400);
         }
@@ -542,16 +567,7 @@ class Accounts {
         // 删除验证码缓存
         vt_delete_reset_verification_code($email);
 
-        // 即使有一点点安全隐患，执行传统的WordPress原生登录
-        $user = get_user_by('ID', $user_id);
-        if ($user) {
-            // 手动设置当前用户和认证Cookie，确保登录状态能够保持
-            wp_set_current_user($user_id, $user->user_login);
-            wp_set_auth_cookie($user_id, true); // 设置记住用户为true
-            
-            // 触发wp_login动作，确保插件和其他功能可以正确处理登录
-            do_action('wp_login', $user->user_login, $user);
-        }
+        // 【修复2】彻底移除自动登录逻辑，符合安全规范
         
         return new \WP_REST_Response([
             'message' => __('Password reset successful, please log in again', 'vt')

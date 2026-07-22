@@ -6,6 +6,8 @@
  * @link https://vtheme.cn
  */
 
+if (!defined('ABSPATH')) exit;
+
 get_header();
 
 // 获取全局变量
@@ -13,7 +15,6 @@ global $wp_query;
 global $current_user;
 global $wpdb;
 global $post;
-
 
 // 使用当前登录用户
 $param_user_id = get_current_user_id();
@@ -25,17 +26,15 @@ $gender = isset($user_meta['gender'][0]) ? $user_meta['gender'][0] : '0';
 
 // 获取当前用户会员等级
 $param_user_level = get_user_meta($param_user->ID, 'membership_level', true);
-$param_user_level = $param_user_level !=="" ? $param_user_level : 'free';
+$param_user_level = $param_user_level !== "" ? $param_user_level : 'free';
 
 $levels = array(
         'free' => __('Regular User', 'vt'),
         'vip' => __('VIP User', 'vt'),
         'svip' => __('SVIP User', 'vt')
-    );
+);
 $level_text = $levels[$param_user_level];
-
 ?>
-
 
 <?php
 global $wpdb;
@@ -77,7 +76,7 @@ $max_num_pages = ceil($counter / $pageSize);
 
 
 <div class="vt-account-banner">
-    <div class="title"><?=__('Account','vt')?></div>
+    <div class="title"><?php echo esc_html(__('Account','vt')); ?></div>
 </div>
 
 
@@ -87,13 +86,16 @@ $max_num_pages = ceil($counter / $pageSize);
 <div class="vt-account-container">
     <div class="vt-account-wrapper">
         <div class="vt-account-panel">
-            <div class="vt-account-panel-title"><?= __('Like', 'vt'); ?></div>
+            <div class="vt-account-panel-title"><?php echo esc_html(__('Like', 'vt')); ?></div>
             
             <?php foreach($list as $k=>$v): ?>
                 <?php
                 $post = get_post($v->object_id);
-                setup_postdata($post);
-                require THEME_DIR . '/templates/card.php';
+                if(!empty($post)){
+                    setup_postdata($post);
+                    require THEME_DIR . '/templates/card.php';
+                    wp_reset_postdata();
+                }
                 ?>
             <?php endforeach; ?>
 

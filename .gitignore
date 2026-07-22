@@ -95,7 +95,6 @@ dist
 test.js
 test
 test.php
-src/utils/validator/parameter
 
 docs/.vitepress
 docs/.vitepress/cache

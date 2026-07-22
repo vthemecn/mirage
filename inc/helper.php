@@ -1,5 +1,12 @@
 <?php
+/**
+ * Copyright (c) vtheme.cn
+ *
+ * @author vthemecn <mail@vtheme.cn>
+ * @link https://vtheme.cn
+ */
 
+if (!defined('ABSPATH')) exit;
 
 /**
  * 多语言人性化时间格式化函数（WordPress 版本）

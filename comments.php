@@ -1,4 +1,6 @@
 <?php
+if (!defined('ABSPATH')) exit;
+
 /*
  * 评论模块
  */
@@ -33,9 +35,9 @@ $comment_count = get_comments_number();
 
 	$comments_args = array(
 		'fields' => array(
-			'author' => '<div class="comment-input-widget"><input id="author" class="input-field" name="author" placeholder="' .esc_attr__('昵称(*)','vt'). '" value="' . esc_attr($commenter['comment_author']) . '"></input>',
-			'email' => '<input id="email" class="input-field" name="email" placeholder="' .esc_attr__('邮箱(*)','vt'). '" value="' . esc_attr($commenter['comment_author_email']) . '"></input>',
-			'url' => '<input id="url" class="input-field" name="url" placeholder="' .esc_attr__('网站地址','vt'). '" value="' . esc_attr($commenter['comment_author_url']) . '"></input></div>',
+			'author' => '<div class="comment-input-widget"><input id="author" class="input-field" name="author" placeholder="' .esc_attr__('Nickname','vt'). '(*)" value="' . esc_attr($commenter['comment_author']) . '"></input>',
+			'email' => '<input id="email" class="input-field" name="email" placeholder="' .esc_attr__('Email','vt'). '(*)" value="' . esc_attr($commenter['comment_author_email']) . '"></input>',
+			'url' => '<input id="url" class="input-field" name="url" placeholder="' .esc_attr__('Site URL','vt'). '" value="' . esc_attr($commenter['comment_author_url']) . '"></input></div>',
 		),
 		'label_submit' => esc_html__('Leave a comment','vt'),
 		'title_reply' => esc_html__('Leave a comment','vt'),

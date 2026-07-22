@@ -1,4 +1,5 @@
 <?php
+if (!defined('ABSPATH')) exit;
 
 /**
  * 标签列表页
@@ -85,7 +86,7 @@ if($query_posts->posts){
         <?php else : ?>
             <div class="no-content">
                 <img src="<?php bloginfo('template_url'); ?>/assets/images/empty.png">
-                <p><?=__('暂无内容','vt')?></p>
+                <p><?=__('No Content','vt')?></p>
             </div>
         <?php endif; ?>
 

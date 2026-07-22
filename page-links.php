@@ -1,4 +1,5 @@
 <?php
+if (!defined('ABSPATH')) exit;
 
 /**
  * Template Name: Links
@@ -9,6 +10,7 @@
  */
 
 get_header();
+global $post;
 
 $config = vt_get_config();
 
@@ -21,22 +23,19 @@ $link_categories = get_categories(array(
 // 全宽显示
 $full_width = get_post_meta($post->ID, '_vt_article_full_width', true);
 $full_width_attribute = $full_width ? 'full-width' : '';
-
-// TOC
-$show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
-
 ?>
 
-<div class="main-container page-link" <?=$full_width_attribute?> >
+<div class="main-container page-link" <?php echo esc_attr($full_width_attribute); ?> >
     <div class="main-widget">
         <div class="article-widget">
             <div class="page-title">
                 <?php the_title(); ?>
                 
                 <?php if( current_user_can( 'manage_options' ) ): ?>
-                    <a href="/wp-admin/post.php?post=<?php echo get_the_ID() ?>&action=edit" class="page-edit-action">
+                    <?php $edit_link = esc_url(get_edit_post_link(get_the_ID())); ?>
+                    <a href="<?php echo $edit_link; ?>" class="page-edit-action">
                         <i class="fa-solid fa-pen-to-square"></i>
-                        <span><?=__('Edit','vt')?></span>
+                        <span><?php echo esc_html(__('Edit','vt')); ?></span>
                     </a>
                 <?php endif ?>
             </div>
@@ -53,10 +52,12 @@ $show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
                     ));
                     
                     // 如果该分类下有链接才显示
-                    if (!empty($links)):
+                    if (empty($links)) continue;
                     ?>
                     <div class="links-widget">
-                        <?php if ($category->name != 'Uncategorized' && $category->name != __('Uncategorized','vt')): ?>
+                        <?php 
+                        $uncat_text = __('Uncategorized','vt');
+                        if ($category->name !== 'Uncategorized' && $category->name !== $uncat_text): ?>
                             <div class="widget-title"><?php echo esc_html($category->name); ?></div>
                         <?php endif; ?>
                         
@@ -64,14 +65,17 @@ $show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
                             <?php foreach($links as $link): ?>
                             <div class="link-item">
                                 <?php
-                                $link_target = !empty($link->link_target) ? 'target="' . esc_attr($link->link_target) . '"' : '';
+                                $link_target_attr = '';
+                                if (!empty($link->link_target)) {
+                                    $link_target_attr = 'target="' . esc_attr($link->link_target) . '"';
+                                }
                                 ?>
-                                <a href="<?php echo esc_url($link->link_url); ?>" <?php echo $link_target; ?> rel="nofollow">
+                                <a href="<?php echo esc_url($link->link_url); ?>" <?php echo $link_target_attr; ?> rel="nofollow">
                                 </a>
-                                <?php if ($link->link_image): ?>
+                                <?php if (!empty($link->link_image)): ?>
                                     <img src="<?php echo esc_url($link->link_image); ?>" alt="<?php echo esc_attr($link->link_name); ?>">
                                 <?php else: ?>
-                                    <img src="<?php echo THEME_URL.'/assets/images/link.png'; ?>" alt="<?php echo esc_attr($link->link_name); ?>">
+                                    <img src="<?php echo esc_url(THEME_URL.'/assets/images/link.png'); ?>" alt="<?php echo esc_attr($link->link_name); ?>">
                                 <?php endif; ?>
                                 <div class="link-body">
                                     <div class="link-title"><?php echo esc_html($link->link_name); ?></div>
@@ -81,10 +85,9 @@ $show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
                             <?php endforeach; ?>
                         </div>
                     </div>
-                    <?php endif; ?>
-                <?php endforeach; ?>
-            <?php else: ?>
-                <?php
+                    <?php
+                endforeach;
+            else:
                 // 如果没有分类，显示所有链接
                 $links = get_bookmarks(array(
                     'orderby' => 'rating',
@@ -97,14 +100,17 @@ $show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
                         <?php foreach($links as $link): ?>
                         <div class="link-item">
                             <?php
-                            $link_target = !empty($link->link_target) ? 'target="' . esc_attr($link->link_target) . '"' : '';
+                            $link_target_attr = '';
+                            if (!empty($link->link_target)) {
+                                $link_target_attr = 'target="' . esc_attr($link->link_target) . '"';
+                            }
                             ?>
-                            <a href="<?php echo esc_url($link->link_url); ?>" <?php echo $link_target; ?> rel="nofollow">
+                            <a href="<?php echo esc_url($link->link_url); ?>" <?php echo $link_target_attr; ?> rel="nofollow">
                             </a>
-                            <?php if ($link->link_image): ?>
+                            <?php if (!empty($link->link_image)): ?>
                                 <img src="<?php echo esc_url($link->link_image); ?>" alt="<?php echo esc_attr($link->link_name); ?>">
                             <?php else: ?>
-                                <img src="<?php echo THEME_URL.'/assets/images/link.png'; ?>" alt="<?php echo esc_attr($link->link_name); ?>">
+                                <img src="<?php echo esc_url(THEME_URL.'/assets/images/link.png'); ?>" alt="<?php echo esc_attr($link->link_name); ?>">
                             <?php endif; ?>
                             <div class="link-body">
                                 <div class="link-title"><?php echo esc_html($link->link_name); ?></div>
@@ -124,10 +130,9 @@ $show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
                 <?php dynamic_sidebar( 'default-sidebar' ); ?>
             <?php } ?>
 
-            <?= vt_theme_ad('ad_sidebar'); ?>
+            <?php echo vt_theme_ad('ad_sidebar'); ?>
         </div>
     <?php endif; ?>
 </div>
-
 
 <?php get_footer(); ?>

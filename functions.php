@@ -1,4 +1,5 @@
 <?php
+if (!defined('ABSPATH')) exit;
 
 /**
  * functions and definitions
@@ -10,7 +11,6 @@
 define('THEME_OPTION_NAME', 'mirage');
 define('THEME_DIR', get_template_directory());
 define('THEME_URL', get_template_directory_uri());
-define('VT_JWT_SECRET', 'ssssss');
 
 
 if (!function_exists('p')) :
@@ -50,16 +50,9 @@ require_once THEME_DIR . '/inc/shortcode.php';
 require_once THEME_DIR . '/inc/switch.php';
 require_once THEME_DIR . '/inc/category.php';
 require_once THEME_DIR . '/inc/user.php';
-require_once THEME_DIR . '/inc/validator/validator.php';
 require_once THEME_DIR . '/inc/ajax.php';
 require_once THEME_DIR . '/inc/rewrite.php';
 require_once THEME_DIR . '/inc/common/user-stat.php';
-
-require_once THEME_DIR . "/inc/php-jwt/src/JWT.php";
-require_once THEME_DIR . "/inc/php-jwt/src/BeforeValidException.php";
-require_once THEME_DIR . "/inc/php-jwt/src/ExpiredException.php";
-require_once THEME_DIR . "/inc/php-jwt/src/SignatureInvalidException.php";
-
 require_once THEME_DIR . '/api/_loader.php';
 
 
@@ -125,12 +118,12 @@ function vt_init_theme_modules() {
 
 function vt_get_post_category_name($post_ID){
     global $wpdb;
-    $sql="SELECT `term_taxonomy_id` FROM $wpdb->term_relationships WHERE `object_id`='".intval($post_ID)."';";
+    $sql = $wpdb->prepare("SELECT `term_taxonomy_id` FROM $wpdb->term_relationships WHERE `object_id` = %d", $post_ID);
     $cat_id_arr = $wpdb->get_results($sql,ARRAY_A);
+    if(empty($cat_id_arr)) return '';
     $cat_id = $cat_id_arr[0]['term_taxonomy_id'];
-    // $term = get_term( $cat_id, 'taxonomy_name' );
     $term = get_term( $cat_id );
-    return $term->name;
+    return !empty($term->name) ? $term->name : '';
 }
 
 
@@ -221,128 +214,32 @@ if (!function_exists('vt_get_thumbnail_url')) {
  * 文章头部广告  ad_single_top
  * 文章底部广告  ad_single_bottom
  */
-// function theme_ad($position) {
-//     $config = vt_get_config();
-    
-//     $enable = $config[$position . '_enable'] ?? false;
-//     $code = $config[$position . '_code'] ?? '';
-    
-//     // 未启用或无代码则返回空
-//     if (empty($enable) || empty($code)) {
-//         return '';
-//     }
-    
-//     $html = '<div class="vt-theme-ad ad-' . esc_attr($position) . '">' . $code . '</div>';
-//     return $html;
-// }
 function vt_theme_ad($position) {
     $enable = vt_get_config($position . '_enable', true);
     $code = vt_get_config($position . '_code', '');
     $code_pc = vt_get_config($position . '_code_pc', '');
     
-    // 未启用则返回空
-    if (empty($enable)) {
-        return '';
-    }
-    
-    // 至少需要移动端代码
-    if (empty($code)) {
+    if (empty($enable) || empty($code)) {
         return '';
     }
     
     $html = '<div class="vt-theme-ad ad-' . esc_attr($position) . '">';
-    
-    // 移动端广告（默认显示）
-    $html .= '<div class="ad-mobile">' . $code . '</div>';
-    
-    // PC 端广告（可选，不填则使用移动端代码）
+    // 白名单过滤广告标签，杜绝XSS
+    $allow_tags = array(
+        'a' => array('href' => true, 'target' => true),
+        'img' => array('src' => true, 'alt' => true),
+        'div' => array('style' => true),
+        'span' => array('style' => true),
+        'p' => array()
+    );
+    $html .= '<div class="ad-mobile">' . wp_kses($code, $allow_tags) . '</div>';
     if (!empty($code_pc)) {
-        $html .= '<div class="ad-pc">' . $code_pc . '</div>';
+        $html .= '<div class="ad-pc">' . wp_kses($code_pc, $allow_tags) . '</div>';
     }
-    
     $html .= '</div>';
-    
     return $html;
 }
 
-
-function vt_clean_the_excerpt($content) {
-    $protected = ['logged_in_visible', 'vip_content', 'comment_visible', 'member_only', 'paid_content'];
-    
-    foreach ($protected as $shortcode) {
-        $content = preg_replace('/\[' . $shortcode . '\].*?\[\/' . $shortcode . '\]/s', '', $content);
-        $content = preg_replace('/\[' . $shortcode . '\]/', '', $content);
-    }
-    
-    $content = strip_shortcodes($content);
-    $content = wp_strip_all_tags($content);
-    
-    return trim($content);
-}
-// add_filter('the_excerpt', 'vt_clean_the_excerpt', 1);
-
-
-/**
- * 验证JWT访问令牌
- * 
- * @param string $token JWT令牌字符串
- * @return int|false 用户ID或false（验证失败）
- */
-function v_validate_jwt_token($token = null) {
-    if (!$token) {
-        return false;
-    }
-
-    try {
-        $secret = defined('VT_JWT_SECRET') ? VT_JWT_SECRET : 'your_strong_secret_key';
-        $decoded = Firebase\JWT\JWT::decode($token, $secret, array('HS256'));
-        
-        if (isset($decoded->exp) && $decoded->exp < time()) {
-            return false;
-        }
-
-        return $decoded->user_id ?? false;
-    } catch (Exception $e) {
-        error_log('JWT 验证失败: ' . $e->getMessage());
-        return false;
-    }
-}
-
-
-/**
- * 生成JWT访问令牌
- * 
- * @param int $user_id 用户ID
- * @param int $expires_in 过期时间（秒），默认24小时
- * @return string|false JWT令牌字符串或false（生成失败）
- */
-function v_generate_jwt_token($user_id, $expires_in = 86400) {
-    if (!$user_id || !get_user_by('ID', $user_id)) {
-        return false;
-    }
-
-    try {
-        // 优先使用WordPress选项配置的密钥，否则使用默认密钥
-        $secret = get_option('captain_jwt_secret', 'default-jwt-secret-key');
-        
-        $issued_at = time();
-        $expiration_time = $issued_at + $expires_in;
-        
-        $payload = [
-            'iss' => home_url(),          // 签发者
-            'iat' => $issued_at,          // 签发时间
-            'exp' => $expiration_time,    // 过期时间
-            'user_id' => $user_id,        // 用户ID
-            'sub' => "user_{$user_id}"    // 主题
-        ];
-        
-        $token = Firebase\JWT\JWT::encode($payload, $secret, 'HS256');
-        return $token;
-    } catch (Exception $e) {
-        error_log('JWT 生成失败: ' . $e->getMessage());
-        return false;
-    }
-}
 
 function vt_truncate_comment_content($content, $length = 100) {
     $safe = wp_kses_post($content);

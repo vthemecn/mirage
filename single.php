@@ -1,4 +1,5 @@
 <?php
+if (!defined('ABSPATH')) exit;
 
 /**
  * Template Name: 普通文章
@@ -9,10 +10,8 @@
  */
 
 get_header();
-?>
+global $post;
 
-
-<?php
 $config = vt_get_config();
 
 set_post_views(get_the_ID()); // 更新文章浏览次数
@@ -29,17 +28,18 @@ $current_user_id = get_current_user_id();
 $like_counter = 0;
 $sql = "SELECT count(*) AS num FROM {$wpdb->prefix}vt_star WHERE object_id=%s AND type=%s";
 $res = $wpdb->get_row($wpdb->prepare($sql, [$vt_post_id, 'like']), ARRAY_A );
-$like_counter = $res['num'];
+$like_counter = !empty($res['num']) ? (int)$res['num'] : 0;
 
 // 当前用户是否喜欢
 $is_like = false;
 if($current_user_id){
-    $sql = "SELECT id AS num FROM {$wpdb->prefix}vt_star WHERE object_id=%d AND user_id=%d AND type='like'";
+    $sql = "SELECT id FROM {$wpdb->prefix}vt_star WHERE object_id=%d AND user_id=%d AND type='like'";
     $res = $wpdb->get_row($wpdb->prepare($sql, [$vt_post_id, $current_user_id]), ARRAY_A );
     $is_like = $res ? true : false;
 }
 // 为未登录用户生成唯一标识
-$user_identifier = $current_user_id > 0 ? $current_user_id : 'ip_' . md5($_SERVER['REMOTE_ADDR'] . $_SERVER['HTTP_USER_AGENT']);
+$ip = get_real_client_ip();
+$user_identifier = $current_user_id > 0 ? $current_user_id : 'ip_' . md5($ip. $_SERVER['HTTP_USER_AGENT']);
 $existing = $wpdb->get_var($wpdb->prepare(
     "SELECT id FROM {$wpdb->prefix}vt_star WHERE user_id = %s AND object_id = %d AND type = 'like'",
     $user_identifier, $vt_post_id
@@ -50,21 +50,21 @@ $is_like = $existing ? true : $is_like;
 $star_counter = 0;
 $sql = "SELECT count(*) AS num FROM {$wpdb->prefix}vt_star WHERE object_id=%s AND type=%s";
 $res = $wpdb->get_row($wpdb->prepare($sql, [$vt_post_id, 'star']), ARRAY_A );
-$star_counter = $res['num'];
+$star_counter = !empty($res['num']) ? (int)$res['num'] : 0;
 
 // 当前用户是否收藏
 $is_star = false;
 if($current_user_id){
-    $sql = "SELECT id AS num FROM {$wpdb->prefix}vt_star WHERE object_id=%d AND user_id=%d AND type='star'";
+    $sql = "SELECT id FROM {$wpdb->prefix}vt_star WHERE object_id=%d AND user_id=%d AND type='star'";
     $res = $wpdb->get_row($wpdb->prepare($sql, [$vt_post_id, $current_user_id]), ARRAY_A );
     $is_star = $res ? true : false;
 }
 
-$user_profile_url = home_url() . '/user/' .$post->post_author;
+$user_profile_url = esc_url(home_url() . '/user/' .$post->post_author);
 
 // 获取文章缩略图
 $thumbnail = wp_get_attachment_image_src(get_post_thumbnail_id($vt_post_id), 'large');
-$thumbnail_image = $thumbnail ? $thumbnail[0] : THEME_URL . '/assets/images/banner.jpg';
+$thumbnail_image = !empty($thumbnail[0]) ? $thumbnail[0] : THEME_URL . '/assets/images/banner.jpg';
 
 // 全宽显示
 $full_width = get_post_meta($post->ID, '_vt_article_full_width', true);
@@ -75,14 +75,14 @@ $show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
 
 
 <?php if(vt_get_config('breadcrumbs_enabled')):?>
-    <div class="main-container" <?=$full_width_attribute?> >
+    <div class="main-container" <?php echo esc_attr($full_width_attribute); ?> >
         <div class="main-widget">
-            <?php echo get_breadcrumbs() ?>
+            <?php echo get_breadcrumbs(); ?>
         </div>
     </div>
 <?php endif;?>
 
-<div class="main-container" <?=$full_width_attribute?> >
+<div class="main-container" <?php echo esc_attr($full_width_attribute); ?> >
     <div class="main-widget">
         <div class="article-widget">
             <div class="article-title">
@@ -91,65 +91,60 @@ $show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
 
             <div class="article-box">
                 <div class="meta-item author">
-                    <div class="avatar"><img src="<?= $vt_avatar ?>"></div>
-                    <span><?php echo get_the_author_meta('nickname', $post->post_author) ?></span>
+                    <div class="avatar"><img src="<?php echo esc_url($vt_avatar); ?>" alt=""></div>
+                    <span><?php echo esc_html(get_the_author_meta('nickname', $post->post_author)); ?></span>
                 </div>
                 
-                <div class="meta-item date" data-time="<?= get_the_time('Y-m-d H:i:s') ?>">
-                    <i class="fa-solid fa-clock"></i><?= vt_get_time(get_the_time('Y-m-d H:i:s')) ?>
+                <div class="meta-item date" data-time="<?php echo esc_attr(get_the_time('Y-m-d H:i:s')); ?>">
+                    <i class="fa-solid fa-clock"></i><?php echo esc_html(vt_get_time(get_the_time('Y-m-d H:i:s'))); ?>
                 </div>
 
                 <?php
                 $post_categories = wp_get_post_categories($vt_post_id);
                 ?>
                 <div class='meta-item category'>
-                    <i class="fa-solid fa-folder"></i><?php foreach ($post_categories as $c): ?><?php $cat = get_category($c); ?><a href="<?=esc_url(get_category_link($cat->term_id))?>" class="category-meta-item"  target="_blank"><?=$cat->name?></a>
+                    <i class="fa-solid fa-folder"></i>
+                    <?php foreach ($post_categories as $c):
+                        $cat = get_category($c);
+                    ?>
+                    <a href="<?php echo esc_url(get_category_link($cat->term_id)); ?>" class="category-meta-item"  target="_blank">
+                        <?php echo esc_html($cat->name); ?>
+                    </a>
                     <?php endforeach; ?>
                 </div>
 
                 <div class='meta-item hit-conuter'>
-                    <i class="fa-solid fa-eye"></i><?php echo get_post_views(get_the_ID()); ?>
+                    <i class="fa-solid fa-eye"></i><?php echo esc_html(get_post_views(get_the_ID())); ?>
                 </div>
-
-                <?php /*?>
-                <div class='meta-item comment-counter'>
-                    <i class="fa-solid fa-comment"></i><?php echo $post->comment_count; ?>
-                </div>
-                <?php */ ?>
 
                 <?php if( current_user_can( 'manage_options' ) ): ?>
-                <a href="/wp-admin/post.php?post=<?php echo get_the_ID() ?>&action=edit" class="meta-item">
-                    <i class="fa-solid fa-pen-to-square"></i>
-                    <span><?=__('Edit','vt')?></span>
-                </a>
+                    <?php $edit_url = esc_url(get_edit_post_link(get_the_ID())); ?>
+                    <a href="<?php echo $edit_url; ?>" class="meta-item">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span><?php echo esc_html(__('Edit','vt')); ?></span>
+                    </a>
                 <?php endif ?>
             </div>
             
             <div class="article-content content-style line-numbers">
-                <?= vt_theme_ad('ad_single_top'); ?>
+                <?php echo vt_theme_ad('ad_single_top'); ?>
 
-                <?php /* if(get_the_excerpt()): ?>
-                    <div class="content-excerpt">
-                        <?php echo get_the_excerpt() ?>
-                    </div>
-                <?php endif */ ?>
-                
                 <?php if($show_table):?>
                     <?php
                     $content = get_the_content();
                     $toc = create_table_of_contents($content);
                     ?>
-                    <?php if($toc):?>                    
+                    <?php if(!empty($toc)):?>                    
                         <div class="toc-widget show">
                             <div class="toc-header">
-                                <span>目录</span>
+                                <span><?php echo esc_html(__('Table of contents','vt')); ?></span>
                                 <div class="toc-button">
-                                    <span>展开<i class="fa-regular fa-chevron-down"></i></span>
-                                    <span>收起<i class="fa-regular fa-chevron-up"></i></span>
+                                    <span><?php echo esc_html(__('Expand','vt')); ?><i class="fa-regular fa-chevron-down"></i></span>
+                                    <span><?php echo esc_html(__('Collapse','vt')); ?><i class="fa-regular fa-chevron-up"></i></span>
                                 </div>
                             </div>
                             <div class="toc-body">
-                                <?=$toc?>
+                                <?php echo $toc; ?>
                             </div>
                         </div>
                     <?php endif; ?>
@@ -161,15 +156,18 @@ $show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
                     while (have_posts()) {
                         the_post();
                         the_content();
-                        // get_template_part( 'templates/content', get_post_type() );
+                        wp_link_pages([
+                            'before' => '<div class="page-links">',
+                            'after'  => '</div>',
+                        ]);
                     }
                 }
                 ?>
 
-                <?php if($config['show_copyright']):?>
+                <?php if(!empty($config['show_copyright'])):?>
                     <div class="copyright-content">
                         <i class="fa-solid fa-circle-info"></i>
-                        <?php echo $config['show_copyright_text']; ?>
+                        <?php echo wp_kses_post($config['show_copyright_text']); ?>
                     </div>
                 <?php endif ?>
 
@@ -178,42 +176,45 @@ $show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
                 ?>
                 <?php if($tags):?>
                     <div class="tags-widget">
-                        <div class="icon"><i class="fa-solid fa-tag"></i></i></div>
+                        <div class="icon"><i class="fa-solid fa-tag"></i></div>
                         <?php foreach ($tags as $t): ?>
-                            <div class="tag-item"><a href="<?=get_tag_link($t->term_id)?>" target="_blank"><?=$t->name?></a></div>
+                            <div class="tag-item">
+                                <a href="<?php echo esc_url(get_tag_link($t->term_id)); ?>" target="_blank">
+                                    <?php echo esc_html($t->name); ?>
+                                </a>
+                            </div>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
 
-                <?= vt_theme_ad('ad_single_bottom'); ?>
+                <?php echo vt_theme_ad('ad_single_bottom'); ?>
             </div>
 
             <div class="content-action">
-                <div class="widget-action like <?php echo $is_like ? ' active' : '' ?>">
+                <div class="widget-action like <?php echo esc_attr($is_like ? ' active' : ''); ?>">
                     <i class="fa-solid fa-heart"></i>
-                    <span><?=__('Like','vt')?></span>
-                    <span class='number'><?= $like_counter ? $like_counter : '' ?></span>
+                    <span><?php echo esc_html(__('Like','vt')); ?></span>
+                    <span class='number'><?php echo esc_html($like_counter); ?></span>
                 </div>
 
-                <div class="widget-action star <?php echo $is_star ? ' active' : '' ?>">
+                <div class="widget-action star <?php echo esc_attr($is_star ? ' active' : ''); ?>">
                     <i class="fa-solid fa-star"></i>
-                    <span><?=__('Star','vt')?></span>
-                    <span class='number'><?= $star_counter ? $star_counter : '' ?></span>
+                    <span><?php echo esc_html(__('Star','vt')); ?></span>
+                    <span class='number'><?php echo esc_html($star_counter); ?></span>
                 </div>
                
                 <div class="widget-action share-poster">
                     <i class="fa-solid fa-share-nodes"></i>
-                    <span><?=__('Share','vt')?></span>
+                    <span><?php echo esc_html(__('Share','vt')); ?></span>
                 </div>
 
                 <div class="widget-action coin">
                     <i class="fa-solid fa-coins"></i>
-                    <span><?=__('Donate','vt')?></span>
+                    <span><?php echo esc_html(__('Donate','vt')); ?></span>
                 </div>
             </div>
-
-
         </div><!-- .article-widget -->
+
 
         <div class="article-prev-next-nav">
             <?php
@@ -224,27 +225,31 @@ $show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
             <div class="article-nav prev-nav">
                 <div class="article-link">
                     <?php if ($prev_post) : ?>
-                        <a href="<?php echo get_permalink($prev_post->ID); ?>"><?php echo $prev_post->post_title; ?></a>
+                        <a href="<?php echo esc_url(get_permalink($prev_post->ID)); ?>">
+                            <?php echo esc_html($prev_post->post_title); ?>
+                        </a>
                     <?php else: ?>
-                        <?=__('No more','vt')?>
+                        <?php echo esc_html(__('No more','vt')); ?>
                     <?php endif; ?>
                 </div>
                 <div class="arrow-icon">
                     <i class="fa-solid fa-chevron-left"></i>
-                    <?=__('Previous','vt')?>
+                    <?php echo esc_html(__('Previous','vt')); ?>
                 </div>
             </div>
 
             <div class="article-nav next-nav">
                 <div class="article-link">
                     <?php if ($next_post) : ?>
-                        <a href="<?php echo get_permalink($next_post->ID); ?>"><?php echo $next_post->post_title; ?></a>
+                        <a href="<?php echo esc_url(get_permalink($next_post->ID)); ?>">
+                            <?php echo esc_html($next_post->post_title); ?>
+                        </a>
                     <?php else: ?>
-                        <?=__('No more','vt')?>
+                        <?php echo esc_html(__('No more','vt')); ?>
                     <?php endif; ?>
                 </div>
                 <div class="arrow-icon">
-                    <?=__('Next','vt')?> <i class="fa-solid fa-chevron-right"></i>
+                    <?php echo esc_html(__('Next','vt')); ?> <i class="fa-solid fa-chevron-right"></i>
                 </div>
             </div>
         </div>
@@ -255,11 +260,10 @@ $show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
         }
         ?>
 
-
         <?php /* 推荐模块 */ ?>
         <div class="related-posts-widget">
             <div class="related-header">
-                <h3><?=__('Recommendation','vt')?></h3>
+                <h3><?php echo esc_html(__('Recommendation','vt')); ?></h3>
             </div>
             <div class="widget-content">
                 <?php
@@ -310,16 +314,14 @@ $show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
                     </div>
                 <?php else : ?>
                     <div class="no-related-posts">
-                        <?=__('No related articles','vt')?>
+                        <?php echo esc_html(__('No related articles','vt')); ?>
                     </div>
                 <?php endif; ?>
                 
                 <?php wp_reset_postdata(); ?>
             </div>
         </div>
-
     </div><!-- .main-widget -->
-
 
     <?php if(!$full_width):?>
         <div class="sider">
@@ -327,37 +329,34 @@ $show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
                 <?php dynamic_sidebar( 'posts-sidebar' ); ?>
             <?php } ?>
 
-            <?= vt_theme_ad('ad_sidebar'); ?>
+            <?php echo vt_theme_ad('ad_sidebar'); ?>
         </div>
     <?php endif; ?>
 </div>
-
-
 
 <div class="vt-dialog" id="share-dialog" class="normal-dialog">
     <div class="share-dialog-widget dialog-widget">
         <a href="javascript:;" class="close-button close"><i class="fa-solid fa-xmark"></i></a>
         <div class="share-card">
             <div class="thumbnail">
-                <img src="<?= $thumbnail_image?>">    
+                <img src="<?php echo esc_url($thumbnail_image); ?>" alt="">    
             </div>
             <div class="share-card-body">
-                <h3><?= get_the_title(); ?></h3>
-                <p><?= mb_substr(get_the_excerpt(), 0, 100) ?></p>
+                <h3><?php echo esc_html(get_the_title()); ?></h3>
+                <p><?php echo esc_html(mb_substr(get_the_excerpt(), 0, 100)); ?></p>
             </div>
             <div class="share-card-footer">
                 <div class="info">
-                    <img src="<?= $config['site_logo'] ?>">
-                    <p><?=__('Scan QR code','vt')?></p>
+                    <img src="<?php echo esc_url($config['site_logo']); ?>" alt="">
+                    <p><?php echo esc_html(__('Scan QR code','vt')); ?></p>
                 </div>
                 <div id="qrcode"></div>
             </div>         
         </div>
-        <div class="top-layer" class="">生成中...</div>
+        <div class="top-layer"><?php echo esc_html(__('Generating...','vt')); ?></div>
         <img src="" id='poster' class="hide" />
     </div>
 </div>
-
 
 <div class="vt-dialog" id="coin-dialog" class="normal-dialog">
     <div class="coin-dialog-widget dialog-widget">
@@ -365,28 +364,32 @@ $show_table = get_post_meta($post->ID, '_vt_article_show_table', true);
             <i class="fa-solid fa-xmark"></i>
         </a>
         <div class="coin-widget-list">
-            <?php foreach($config['qrcode_items'] as $item):?>
-                <div class="coin-widget">
-                    <img src="<?= $item['image']?>">
-                    <div class="coin-info"><?= $item['title']?></div>
-                </div>
-            <?php endforeach; ?>
+            <?php if (!empty($config['qrcode_items']) && is_array($config['qrcode_items'])): ?>
+                <?php foreach($config['qrcode_items'] as $item): ?>
+                    <?php
+                    $img = esc_url($item['image'] ?? '');
+                    $txt = esc_html($item['title'] ?? '');
+                    ?>
+                    <div class="coin-widget">
+                        <img src="<?php echo $img; ?>" alt="">
+                        <div class="coin-info"><?php echo $txt; ?></div>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </div>
     </div>
 </div>
 
-
 <script type="text/javascript">
 var post_object = {
-    post_url: "<?php echo get_permalink(); ?>",
-    post_id: "<?= get_the_ID(); ?>",
+    post_url: "<?php echo esc_js(get_permalink()); ?>",
+    post_id: "<?php echo esc_js(get_the_ID()); ?>",
 };
 </script>
 
-<?php if($config['highlight_is_on']):?>
-    <link rel="stylesheet" type="text/css" href="<?php bloginfo('template_url'); ?>/assets/lib/prism/prism.css">
-    <script type="text/javascript" src="<?php bloginfo('template_url'); ?>/assets/lib/prism/prism.js"></script>
+<?php if(!empty($config['highlight_is_on'])):?>
+    <link rel="stylesheet" type="text/css" href="<?php echo esc_url(get_template_directory_uri()); ?>/assets/lib/prism/prism.css">
+    <script type="text/javascript" src="<?php echo esc_url(get_template_directory_uri()); ?>/assets/lib/prism/prism.js"></script>
 <?php endif ?>
-
 
 <?php get_footer(); ?>

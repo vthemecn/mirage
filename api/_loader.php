@@ -1,12 +1,12 @@
 <?php
+if (!defined('ABSPATH')) exit;
+
 /**
  * API 入口文件
  *
  * @author vtheme <mail@vtheme.cn>
  * @link https://vtheme.cn
  */
-
-if (!defined('ABSPATH')) exit;
 
 
 require_once THEME_DIR . '/api/users.php';

@@ -1,7 +1,5 @@
 <?php
-
-$config = vt_get_config();
-
+if (!defined('ABSPATH')) exit;
 ?>
 
 

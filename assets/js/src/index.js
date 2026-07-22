@@ -33,8 +33,8 @@ headerPc();
 import home from './home';
 home.homeInit();
 
-import dialogTools from './login-dialog.js';
-dialogTools();
+import login from './login.js';
+login();
 
 import comments from './comments.js';
 comments();

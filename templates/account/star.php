@@ -6,6 +6,8 @@
  * @link https://vtheme.cn
  */
 
+ if (!defined('ABSPATH')) exit;
+
 get_header();
 
 // 获取全局变量
@@ -25,13 +27,13 @@ $gender = isset($user_meta['gender'][0]) ? $user_meta['gender'][0] : '0';
 
 // 获取当前用户会员等级
 $param_user_level = get_user_meta($param_user->ID, 'membership_level', true);
-$param_user_level = $param_user_level !=="" ? $param_user_level : 'free';
+$param_user_level = $param_user_level !== "" ? $param_user_level : 'free';
 
 $levels = array(
         'free' => __('Regular User', 'vt'),
         'vip' => __('VIP User', 'vt'),
         'svip' => __('SVIP User', 'vt')
-    );
+);
 $level_text = $levels[$param_user_level];
 
 ?>
@@ -39,9 +41,7 @@ $level_text = $levels[$param_user_level];
 <?php
 global $wpdb;
 
-$param_user_id = get_current_user_id();
-$param_user = get_user_by('id', $param_user_id);
-
+// 【删除重复变量定义】
 // 每页显示条数
 $pageSize = 6;
 // 数据总数
@@ -66,7 +66,7 @@ $max_num_pages = ceil($counter / $pageSize);
 
 
 <div class="vt-account-banner">
-    <div class="title"><?=__('Account','vt')?></div>
+    <div class="title"><?php echo esc_html(__('Account','vt')); ?></div>
 </div>
 
 
@@ -76,25 +76,28 @@ $max_num_pages = ceil($counter / $pageSize);
 <div class="vt-account-container">
     <div class="vt-account-wrapper">
         <div class="vt-account-panel">
-            <div class="vt-account-panel-title"><?= __('Star', 'vt'); ?></div>
+            <div class="vt-account-panel-title"><?php echo esc_html(__('Star', 'vt')); ?></div>
 
             <?php foreach($list as $k=>$v): ?>
                 <?php
                 $post = get_post($v->object_id);
-                setup_postdata($post);
-                require THEME_DIR . '/templates/card.php';
+                if (!empty($post)) {
+                    setup_postdata($post);
+                    require THEME_DIR . '/templates/card.php';
+                    wp_reset_postdata();
+                }
                 ?>
             <?php endforeach; ?>
 
             <?php if($list && $max_num_pages > 1): ?>
             <div class="vt-captain-pagination pagination-container">
                 <?php
-                // 构造查询参数格式的 base URL
-                $base = remove_query_arg('paged');
+                // 修正：当前参数是 page 不是 paged
+                $base = remove_query_arg('page');
                 if (strpos($base, '?') === false) {
-                    $base .= '?paged=%#%';
+                    $base .= '?page=%#%';
                 } else {
-                    $base .= '&paged=%#%';
+                    $base .= '&page=%#%';
                 }
 
                 echo paginate_links([
@@ -113,8 +116,8 @@ $max_num_pages = ceil($counter / $pageSize);
 
             <?php if(!$list): ?>
                 <div class="vt-account-no-content">
-                    <img src="<?=THEME_URL.'/assets/images/empty.png'?>" alt="">
-                    <div class="title"><?=__('No Content','vt')?></div>
+                    <img src="<?php echo esc_url(THEME_URL.'/assets/images/empty.png'); ?>" alt="">
+                    <div class="title"><?php echo esc_html(__('No Content','vt')); ?></div>
                 </div>
             <?php endif; ?>
             

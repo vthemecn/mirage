@@ -1,7 +1,12 @@
 <?php
 /**
- * 
+ * Copyright (c) vtheme.cn
+ *
+ * @author vthemecn <mail@vtheme.cn>
+ * @link https://vtheme.cn
  */
+
+if (!defined('ABSPATH')) exit;
 
 
 //禁止新版小工具
@@ -43,22 +48,17 @@ class ArticleWidget extends WP_Widget {
         extract( $args, EXTR_SKIP );
         echo $before_widget;
     
-        // 标题
-        $title = ! empty( $instance['title'] ) ? $instance['title'] : __( 'Recent Posts', 'vt' );
-        $posts_per_page = ! empty( $instance['posts_per_page']) > 0 ? (int) ( $instance['posts_per_page']) : 4;
+        // 固定标题、固定显示数量、不支持分类筛选
+        $title = __( 'Recent Posts', 'vt' );
+        $posts_per_page = 4;
 
         // 构建查询参数
         $query_args = array(
             'post_type'      => 'post',
             'post_status'    => 'publish',
-            'posts_per_page' =>  $posts_per_page,
+            'posts_per_page' => $posts_per_page,
             'ignore_sticky_posts' => true
         );
-    
-        // 如果指定了分类 ID，才加入分类条件
-        if ( ! empty( $instance['cat_id'] ) ) {
-            $query_args['cat'] = (int) $instance['cat_id'];
-        }
     
         $query = new WP_Query( $query_args );
     
@@ -82,31 +82,13 @@ class ArticleWidget extends WP_Widget {
     }
 
     function form($instance) {
-        $title = !empty($instance['title']) ? $instance['title'] : '';
-        $posts_per_page = !empty($instance['posts_per_page']) ? $instance['posts_per_page'] : '';
-        $cat_id = !empty($instance['cat_id']) ? $instance['cat_id'] : '';
         ?>
-        <p>
-            <label for="<?php echo $this->get_field_id('title'); ?>"><?= __('title','vt') ?>:</label>
-            <input type="text" class="" id="<?php echo $this->get_field_id('title'); ?>" name="<?php echo $this->get_field_name('title'); ?>" value="<?php echo esc_attr($title); ?>">
-        </p>
-        <p>
-            <label for="<?php echo $this->get_field_id('posts_per_page'); ?>"><?= __('count','vt') ?>:</label>
-            <input type="text" class="" id="<?php echo $this->get_field_id('posts_per_page'); ?>" name="<?php echo $this->get_field_name('posts_per_page'); ?>" value="<?php echo esc_attr($posts_per_page); ?>">
-        </p>
-        <p>
-            <label for="<?php echo $this->get_field_id('cat_id'); ?>"><?= __('Category ID','vt') ?>:</label>
-            <input type="text" class="" id="<?php echo $this->get_field_id('cat_id'); ?>" name="<?php echo $this->get_field_name('cat_id'); ?>" value="<?php echo esc_attr($cat_id); ?>">
-        </p>
+        <p><?php _e('Fixed widget, no configurable options.', 'vt'); ?></p>
         <?php
     }
 
     function update( $new_instance, $old_instance ) {
-        return array(
-            'title'          => sanitize_text_field( $new_instance['title'] ?? '' ),
-            'posts_per_page' => (int) ( $new_instance['posts_per_page'] ?? 4 ),
-            'cat_id'         => (int) ( $new_instance['cat_id'] ?? 0 ),
-        );
+        return array();
     }
 }
 
@@ -123,22 +105,22 @@ class HotWidget extends WP_Widget {
         extract( $args, EXTR_SKIP );
         echo $before_widget;
 
-        $title = !empty($instance['title']) ? $instance['title'] : __('Popular', 'vt');
-        $posts_per_page = ! empty( $instance['posts_per_page']) > 0 ? (int) ( $instance['posts_per_page']) : 4;
+        $title = __('Popular', 'vt');
+        $posts_per_page = 4;
 
-        $args = array(
+        $query_args = array(
             'post_type' => 'post',
             'posts_per_page' => $posts_per_page,
             'meta_key'  => 'post_views_count',
-            'orderby'   => 'meta_value',
+            'orderby'   => 'meta_value_num',
             'order' => 'DESC',
             'ignore_sticky_posts' => true
         );
-        $query = new WP_Query($args);
+        $query = new WP_Query($query_args);
         ?>
         <div class="hot widget-container">
             <div class="widget-header">
-                <div class="widget-title"><?php echo $title ?></div>
+                <div class="widget-title"><?php echo esc_html( $title ); ?></div>
             </div>
             <ul class="hot-list">
                 <?php if ( $query->have_posts() ) : ?>
@@ -147,9 +129,9 @@ class HotWidget extends WP_Widget {
                         <li>
                             <div class="hot-order"></div>
                             <div class="item">
-                                <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
+                                <a href="<?php echo esc_url( get_the_permalink() ); ?>"><?php echo esc_html( get_the_title() ); ?></a>
                                 <div class="time">
-                                    <?= vt_get_time(get_the_time('Y-m-d H:i:s')) ?>
+                                    <?php echo esc_html( vt_get_time(get_the_time('Y-m-d H:i:s')) ); ?>
                                 </div>
                             </div>
                         </li>
@@ -163,25 +145,13 @@ class HotWidget extends WP_Widget {
     }
 
     function form($instance) {
-        $title = !empty($instance['title']) ? $instance['title'] : '';
-        $posts_per_page = !empty($instance['posts_per_page']) ? $instance['posts_per_page'] : '';
         ?>
-        <p>
-            <label for="<?php echo $this->get_field_id('title'); ?>"><?= __('title','vt')?>:</label>
-            <input type="text" class="" id="<?php echo $this->get_field_id('title'); ?>" name="<?php echo $this->get_field_name('title'); ?>" value="<?php echo esc_attr($title); ?>">
-        </p>
-        <p>
-            <label for="<?php echo $this->get_field_id('posts_per_page'); ?>"><?= __('count','vt')?>:</label>
-            <input type="text" class="" id="<?php echo $this->get_field_id('posts_per_page'); ?>" name="<?php echo $this->get_field_name('posts_per_page'); ?>" value="<?php echo esc_attr($posts_per_page); ?>">
-        </p>
+        <p><?php _e('Fixed widget, no configurable options.', 'vt'); ?></p>
         <?php
     }
 
     function update($new_instance, $old_instance) {
-        $instance = array();
-        $instance['title'] = (!empty($new_instance['title'])) ? strip_tags($new_instance['title']) : '';
-        $instance['posts_per_page'] = (!empty($new_instance['posts_per_page'])) ? strip_tags($new_instance['posts_per_page']) : '';
-        return $instance;
+        return array();
     }
 }
 
@@ -197,12 +167,12 @@ class CategoryWidget extends WP_Widget {
         extract( $args, EXTR_SKIP );
         echo $before_widget;
 
-        $title = isset($instance['title']) ? $instance['title'] : __('Category List', 'vt');
+        $title = __('Category List', 'vt');
         ?>
         <div class="category widget-container">
             <div class="widget-header">
                 <div class="widget-title">
-                    <?php echo $title ?>
+                    <?php echo esc_html( $title ); ?>
                 </div>
             </div>
             <div class="category-list">
@@ -230,7 +200,6 @@ class CategoryWidget extends WP_Widget {
                     'walker'            => new SideMenu()
                 ));
 
-                // echo str_replace('sub-menu', 'select', $nav_str);
                 echo $nav_str;
                 ?>
             </div>
@@ -241,15 +210,12 @@ class CategoryWidget extends WP_Widget {
 
     function form($instance) {
         ?>
-        <p>
-            <?= __('Please create theme sidebar menu','vt') ?>
-        </p>
+        <p><?php _e('Please create theme sidebar menu','vt') ?></p>
         <?php
     }
 
     function update($new_instance, $old_instance) {
-        $instance = array();
-        return $instance;
+        return array();
     }
 }
 
@@ -271,79 +237,70 @@ class UserWidget extends WP_Widget {
         global $wpdb;
         wp_reset_postdata();
 
-        $title = $instance['title'];
+        $user_id = 0;
+        // 仅文章详情页获取作者ID，避免侧边栏错乱
+        if ( is_single() ) {
+            $user_id = get_the_author_meta('ID');
+        }
 
-        $user_id = get_the_author_meta('ID');
+        if ( empty($user_id) ) {
+            echo $after_widget;
+            return;
+        }
+
         $avatar_url = get_template_directory_uri() . '/assets/images/avatar.jpg';
-        $avatar_id = get_the_author_meta('user_avatar_attachment_id');
+        $avatar_id = get_the_author_meta('user_avatar_attachment_id', $user_id);
         $avatar = wp_get_attachment_image_src($avatar_id, 'medium');
         $avatar_url = isset($avatar[0]) ? $avatar[0] : $avatar_url;
 
         $nickname = get_user_meta($user_id, 'nickname', true);
 
-        $sql = "SELECT count(id) AS counter FROM wp_posts WHERE post_author=%d AND post_type='post' AND post_status='publish'";
+        $sql = "SELECT count(id) AS counter FROM {$wpdb->posts} WHERE post_author=%d AND post_type='post' AND post_status='publish'";
         $res = $wpdb->get_results($wpdb->prepare($sql, [$user_id]), ARRAY_A);
-        $posts_counter = $res[0]['counter'] ? $res[0]['counter'] : 0;
+        $posts_counter = !empty($res[0]['counter']) ? (int)$res[0]['counter'] : 0;
 
-        $sql = "SELECT count(comment_ID) AS counter FROM wp_comments WHERE user_id=%d";
+        $sql = "SELECT count(comment_ID) AS counter FROM {$wpdb->comments} WHERE user_id=%d";
         $res = $wpdb->get_results($wpdb->prepare($sql, [$user_id]), ARRAY_A);
-        $comments_counter = $res[0]['counter'] ? $res[0]['counter'] : 0;
+        $comments_counter = !empty($res[0]['counter']) ? (int)$res[0]['counter'] : 0;
 
-        $sql = "SELECT count(id) AS counter FROM wp_vt_star WHERE type='like' AND user_id=%d";
+        $sql = "SELECT count(id) AS counter FROM {$wpdb->prefix}vt_star WHERE type='like' AND user_id=%d";
         $res = $wpdb->get_results($wpdb->prepare($sql, [$user_id]), ARRAY_A);
-        $like_counter = $res[0]['counter'] ? $res[0]['counter'] : 0;
-
+        $like_counter = !empty($res[0]['counter']) ? (int)$res[0]['counter'] : 0;
         ?>
 
-        <?php if($user_id):?>
-            <div class="user-card-container widget-container">
-                <?php if($title):?>
-                <div class="widget-header">
-                    <div class="widget-title"><?php echo $title ?></div>
+        <div class="user-card-container widget-container">
+            <div class="user-header">
+                <a href="javascript:;" class="user-avatar">
+                    <img src="<?php echo esc_url($avatar_url); ?>" alt="<?php echo esc_attr($nickname); ?>">
+                </a>
+                <div class="nickname"><?php echo esc_html($nickname); ?></div>
+                <div class="description"></div>
+            </div>
+            <div class="user-meta">
+                <div class="meta-item">
+                    <span><?php echo esc_html($posts_counter); ?></span> <span><?php _e('Articles','vt') ?></span>
                 </div>
-                <?php endif ?>
-                <div class="user-header">
-                    <a href="javascript:;" class="user-avatar">
-                        <img src="<?php echo $avatar_url?>">
-                    </a>
-                    <div class="nickname"><?php echo $nickname ?></div>
-                    <div class="description"></div>
+                <div class="meta-item">
+                    <span><?php echo esc_html($comments_counter); ?></span> <span><?php _e('Comments','vt') ?></span>
                 </div>
-                <div class="user-meta">
-                    <div class="meta-item">
-                        <span><?php echo $posts_counter ?></span> <span><?= __('Articles','vt') ?></span>
-                    </div>
-                    <div class="meta-item">
-                        <span><?php echo $comments_counter ?></span> <span><?= __('Comments','vt') ?></span>
-                    </div>
-                    <div class="meta-item">
-                        <span><?php echo $like_counter ?></span> <span><?= __('Like','vt') ?></span>
-                    </div>
+                <div class="meta-item">
+                    <span><?php echo esc_html($like_counter); ?></span> <span><?php _e('Like','vt') ?></span>
                 </div>
             </div>
-        <?php endif; ?>
+        </div>
 
         <?php
         echo $after_widget;
     }
 
     function form($instance) {
-        $title = !empty($instance['title']) ? $instance['title'] : '';
-        $posts_per_page = !empty($instance['posts_per_page']) ? $instance['posts_per_page'] : '';
-        $cat_id = !empty($instance['cat_id']) ? $instance['cat_id'] : '';
-        $post_type = !empty($instance['post_type']) ? $instance['post_type'] : '';
         ?>
-        <p>
-            <label for="<?php echo $this->get_field_id('title'); ?>"><?= __('title','vt')?>:</label>
-            <input type="text" class="" id="<?php echo $this->get_field_id('title'); ?>" name="<?php echo $this->get_field_name('title'); ?>" value="<?php echo esc_attr($title); ?>">
-        </p>
+        <p><?php _e('Fixed widget, no configurable options.', 'vt'); ?></p>
         <?php
     }
 
     function update($new_instance, $old_instance) {
-        $instance = array();
-        $instance['title'] = (!empty($new_instance['title'])) ? strip_tags($new_instance['title']) : '';
-        return $instance;
+        return array();
     }
 }
 
@@ -357,25 +314,24 @@ class TagsWidget extends WP_Widget {
  
     function widget( $args, $instance ){
         extract( $args, EXTR_SKIP );
-        echo $before_widget;
+        echo $after_widget;
 
         global $wpdb;
         wp_reset_postdata();
 
-        $title = $instance['title'] ? $instance['title'] : __('Tags','vt');
+        $title = __('Tags','vt');
 
         $tags = get_tags(array('orderby'=>'count', 'order'=>'DESC', 'hide_empty'=>false));
         ?>
 
         <div class="tag-container widget-container">
             <div class="widget-header">
-                <div class="widget-title"><?=$title?></div>
+                <div class="widget-title"><?php echo esc_html($title); ?></div>
             </div>
             <div class="tag-list">
                 <?php foreach ($tags as $tag): ?>
-                    <a href="<?=get_tag_link($tag->term_id)?>" class="tag-item">
-                        <span>#</span><?=$tag->name?>
-                        <?php /*<span><?=$tag->count?></span>*/ ?>
+                    <a href="<?php echo esc_url(get_tag_link($tag->term_id)); ?>" class="tag-item">
+                        <span>#</span><?php echo esc_html($tag->name); ?>
                     </a>
                 <?php endforeach; ?>
             </div>
@@ -386,19 +342,13 @@ class TagsWidget extends WP_Widget {
     }
 
     function form($instance) {
-        $title = !empty($instance['title']) ? $instance['title'] : '';
         ?>
-        <p>
-            <label for="<?php echo $this->get_field_id('title'); ?>"><?= __('title','vt')?>:</label>
-            <input type="text" class="" id="<?php echo $this->get_field_id('title'); ?>" name="<?php echo $this->get_field_name('title'); ?>" value="<?php echo esc_attr($title); ?>">
-        </p>
+        <p><?php _e('Fixed widget, no configurable options.', 'vt'); ?></p>
         <?php
     }
 
     function update($new_instance, $old_instance) {
-        $instance = array();
-        $instance['title'] = !empty($new_instance['title']) ? $new_instance['title'] : '';
-        return $instance;
+        return array();
     }
 }
 
@@ -415,10 +365,10 @@ class CommentsWidget extends WP_Widget {
         extract( $args, EXTR_SKIP );
         echo $before_widget;
 
-        $title = $instance['title'] ? $instance['title'] : __('Comments', 'vt');
-
-        // 获取最新评论
-        $comments_per_page = isset($instance['comments_per_page']) ? $instance['comments_per_page'] : 3;
+        // 标题固定，不可后台编辑
+        $title = __('Comments', 'vt');
+        // 固定显示5条评论
+        $comments_per_page = 5;
         $comments = get_comments(array(
             'number' => $comments_per_page,
             'status' => 'approve',
@@ -427,38 +377,44 @@ class CommentsWidget extends WP_Widget {
         ?>
         <div class="recent-comments widget-container">
             <div class="widget-header">
-                <div class="widget-title"><?php echo $title ?></div>
+                <div class="widget-title"><?php echo esc_html($title); ?></div>
             </div>
             <ul class="recent-comments-list">
                 <?php if ( $comments ) : ?>
                     <?php foreach ( $comments as $comment ) : ?>
+                        <?php
+                        // 注册用户取实时昵称，游客使用评论保存的名称
+                        if ( ! empty( $comment->user_id ) && $comment->user_id > 0 ) {
+                            $author_name = get_the_author_meta( 'display_name', $comment->user_id );
+                        } else {
+                            $author_name = $comment->comment_author;
+                        }
+                        ?>
                         <li class="recent-comment-item">
                             <div class="comment-author">
-                                <div class="comment-author">
-                                    <?php 
-                                    // 使用用户ID获取自定义头像URL
-                                    $avatar_url = vt_get_custom_avatar_url($comment->user_id, 32);
-                                    if ($avatar_url): ?>
-                                        <img src="<?php echo esc_url($avatar_url); ?>" alt="<?php echo esc_attr($comment->comment_author); ?>" width="32" height="32" />
-                                    <?php else:
-                                        // 如果没有自定义头像，则使用默认头像
-                                        echo get_avatar($comment, 32);
-                                    endif; ?>
-                                    <span class="comment-author-name"><?php echo esc_html($comment->comment_author); ?></span>
+                                <?php 
+                                // 使用用户ID获取自定义头像URL
+                                $avatar_url = vt_get_custom_avatar_url($comment->user_id, 32);
+                                if ($avatar_url): ?>
+                                    <img src="<?php echo esc_url($avatar_url); ?>" alt="<?php echo esc_attr($author_name); ?>" width="32" height="32" />
+                                <?php else:
+                                    // 如果没有自定义头像，则使用默认头像
+                                    echo get_avatar($comment, 32);
+                                endif; ?>
+                                <div class="comment-author-info">
+                                    <span class="comment-author-name"><?php echo esc_html($author_name); ?></span>
+                                    <span class="comment-date"><?php echo esc_html(vt_get_time($comment->comment_date)); ?></span>
                                 </div>
                             </div>
                             <div class="comment-content">
-                                <a href="<?php echo get_permalink( $comment->comment_post_ID ) . '#comment-' . $comment->comment_ID; ?>">
-                                    <?php echo wp_trim_words( $comment->comment_content, 15 ); ?>
+                                <a href="<?php echo esc_url( get_permalink( $comment->comment_post_ID ) . '#comment-' . $comment->comment_ID ); ?>">
+                                    <?php echo esc_html( wp_trim_words( $comment->comment_content, 15 ) ); ?>
                                 </a>
-                            </div>
-                            <div class="comment-meta">
-                                <span class="comment-date"><?= vt_get_time($comment->comment_date) ?></span>
                             </div>
                         </li>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <li class="no-comments"><?php _e('暂无评论', 'vt'); ?></li>
+                    <li class="no-comments"><?php echo esc_html(__('暂无评论', 'vt')); ?></li>
                 <?php endif; ?>
             </ul>
         </div>
@@ -467,25 +423,13 @@ class CommentsWidget extends WP_Widget {
     }
 
     function form($instance) {
-        $title = !empty($instance['title']) ? $instance['title'] : '';
-        $comments_per_page = !empty($instance['comments_per_page']) ? $instance['comments_per_page'] : '';
         ?>
-        <p>
-            <label for="<?php echo $this->get_field_id('title'); ?>"><?= __('title','vt')?>:</label>
-            <input type="text" class="widefat" id="<?php echo $this->get_field_id('title'); ?>" name="<?php echo $this->get_field_name('title'); ?>" value="<?php echo esc_attr($title); ?>">
-        </p>
-        <p>
-            <label for="<?php echo $this->get_field_id('comments_per_page'); ?>"><?= __('Count','vt')?>:</label>
-            <input type="text" class="widefat" id="<?php echo $this->get_field_id('comments_per_page'); ?>" name="<?php echo $this->get_field_name('comments_per_page'); ?>" value="<?php echo esc_attr($comments_per_page); ?>">
-        </p>
+        <p><?php echo esc_html(__('Fixed widget, no configurable options.', 'vt')); ?></p>
         <?php
     }
 
     function update($new_instance, $old_instance) {
-        $instance = array();
-        $instance['title'] = (!empty($new_instance['title'])) ? strip_tags($new_instance['title']) : '';
-        $instance['comments_per_page'] = (!empty($new_instance['comments_per_page'])) ? intval($new_instance['comments_per_page']) : 5;
-        return $instance;
+        return array();
     }
 }
 

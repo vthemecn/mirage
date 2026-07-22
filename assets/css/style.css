@@ -4922,14 +4922,29 @@ body.dark-mode .user-card {
   margin-right: 10px;
 }
 
-.recent-comments.widget-container .comment-author-name {
-  font-size: var(--vt-font-size-sm);
+.recent-comments.widget-container .comment-author-info {
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
   font-weight: bold;
   color: var(--vt-text-color);
+}
+.recent-comments.widget-container .comment-author-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.recent-comments.widget-container .comment-date {
+  font-size: 12px;
+  font-weight: normal;
+  color: var(--vt-text-color-grey);
+  margin-top: 3px;
 }
 
 .recent-comments.widget-container .comment-content {
   margin-bottom: 5px;
+  padding: 5px 0 0 45px;
 }
 
 .recent-comments.widget-container .comment-content a {

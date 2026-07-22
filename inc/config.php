@@ -1,4 +1,13 @@
 <?php
+/**
+ * Copyright (c) vtheme.cn
+ *
+ * @author vthemecn <mail@vtheme.cn>
+ * @link https://vtheme.cn
+ */
+
+if (!defined('ABSPATH')) exit;
+
 require_once THEME_DIR .'/inc/codestar/codestar-framework.php';
 
 // Control core classes for avoid errors
@@ -453,14 +462,6 @@ CSF::createSection( $prefix, array(
     'title'  => __('Header settings','vt'),
     'icon'   => 'dashicons dashicons-admin-generic',
     'fields' => array(
-        // array(
-        //     'id'         => 'header_type',
-        //     'type'       => 'radio',
-        //     'title'      => __('显示类型','vt'),
-        //     'options'    => array('0' => __('简单','vt'), '1' => __('全部','vt')),
-        //     'default'    => '0',
-        //     'inline' => true
-        // ),
         array(
             'id'    => 'site_logo',
             'type'  => 'upload',
@@ -638,15 +639,15 @@ CSF::createSection( $prefix, array(
         array(
             'id'         => 'show_copyright',
             'type'       => 'switcher',
-            'title'      => __('Article copyright statement','vt'),
+            'title'      => __('Copyright Notice','vt'),
             'default'    => true
         ),
         array(
             'id'         => 'show_copyright_text',
             'type'       => 'textarea',
-            'title'      => __('Article copyright statement','vt'),
+            'title'      => __('Copyright Notice','vt'),
             'dependency' => array('show_copyright', '==', 'true'),
-            'default'    => __('Article copyright statement','vt')
+            'default'    => __('Original content. Please retain the source link and author attribution when reproducing.','vt')
         ),
         array(
             'id'         => 'highlight_is_on',
@@ -662,15 +663,7 @@ CSF::createSection( $prefix, array(
             'title'   => __('Breadcrumbs','vt'),
             'label'   => __('On','vt'),
             'default' => false
-        ),
-        array(
-            'id'      => 'auto_fallback_thumbnail',
-            'type'    => 'checkbox',
-            'title'   => __('Auto Fallback Thumbnail','vt'),
-            'label'   => __('On','vt'),
-            'default' => false,
-            'desc'    => __('If no featured image is set, automatically use the first image found in the post content.','vt')
-        ),         
+        ),        
         array(
             'id'         => 'qrcode_items',
             'type'       => 'group',

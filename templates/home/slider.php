@@ -1,4 +1,5 @@
 <?php
+if (!defined('ABSPATH')) exit;
 
 $slider_height = vt_get_config('slider_height', 300);
 $slider_autoplay = vt_get_config('slider_autoplay', 5000);
@@ -10,7 +11,7 @@ $top_items = vt_get_config('top_items', []);
 
 <style>
 @media screen and (min-width:900px) {
-    .swiper.swiper-container { height: <?= $slider_height ?>px; }
+    .swiper.swiper-container { height: <?php echo (int)$slider_height; ?>px; }
 }
 
 
@@ -20,16 +21,16 @@ $top_items = vt_get_config('top_items', []);
     <div class="main-widget">
 
         <div class="swiper swiper-container" 
-            data-autoplay="<?= $slider_autoplay ?>"
-            data-effect="<?= esc_attr($slider_effect) ?>" >
+            data-autoplay="<?php echo esc_attr($slider_autoplay) ?>"
+            data-effect="<?php echo esc_attr($slider_effect) ?>" >
             <div class="swiper-wrapper">
                 <?php if ($slider_items) : ?>
                     <?php foreach ($slider_items as $k => $v) : ?>
                         <?php
                         $target = (isset($v['target']) && $v['target']) ? 'target="_blank"' : '';    
                         ?>
-                        <a class="swiper-slide" href="<?= isset($v['link']) ? $v['link'] : '' ?>" <?=$target?> >
-                            <img src="<?php echo $v['image'] ?>" />
+                        <a class="swiper-slide" href="<?php echo esc_url(isset($v['link']) ? $v['link'] : '') ?>" <?php echo esc_attr($target) ?> >
+                            <img src="<?php echo esc_url($v['image']) ?>" alt="">
                             <?php if (!empty($v['title'])) : ?>
                                 <div class="slider-title"><?php echo esc_html($v['title']); ?></div>
                             <?php endif; ?>
@@ -49,9 +50,9 @@ $top_items = vt_get_config('top_items', []);
                     <?php
                     $target = (isset($v['target']) && $v['target']) ? 'target="_blank"' : '';    
                     ?>
-                    <a class="item" href="<?= isset($v['link']) ? $v['link'] : '' ?>" <?=$target?> >
-                        <img src="<?= $v['image'] ?>" />
-                        <div class="title"><?= $v['title'] ?></div>
+                    <a class="item" href="<?php echo esc_url(isset($v['link']) ? $v['link'] : '') ?>" <?php echo esc_attr($target) ?> >
+                        <img src="<?php echo esc_url($v['image']) ?>" alt="">
+                        <div class="title"><?php echo esc_html($v['title']) ?></div>
                     </a>
                 <?php endforeach ?>
             <?php endif ?>
@@ -59,4 +60,3 @@ $top_items = vt_get_config('top_items', []);
 
     </div>
 </div>
-

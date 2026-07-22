@@ -8,6 +8,8 @@
 
 namespace vtheme\api;
 
+if (!defined('ABSPATH')) exit;
+
 if (!function_exists('wp_handle_upload')) {
     require_once ABSPATH . 'wp-admin/includes/file.php';
 }
@@ -87,8 +89,8 @@ class Users
                 return new \WP_Error('nickname_invalid', __('Nickname must be text', 'vt'), ['status' => 400]);
             }
             $nickname = sanitize_text_field(trim($params['nickname']));
-            $min_nick = 3;
-            $max_nick = 30;
+            $min_nick = 2;
+            $max_nick = 15;
             $nick_len = mb_strlen($nickname);
 
             if ($nick_len < $min_nick || $nick_len > $max_nick) {
@@ -98,6 +100,7 @@ class Users
                     ['status' => 400]
                 );
             }
+            $update_data['nickname'] = $nickname;
             $update_data['display_name'] = $nickname;
         }
 

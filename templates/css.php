@@ -1,3 +1,8 @@
+<?php
+if (!defined('ABSPATH')) exit;
+
+?>
+
 <style>
 :root {
     --vt-color-primary: <?= vt_get_config('basic_style', '') ?>;

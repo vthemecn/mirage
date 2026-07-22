@@ -1,4 +1,5 @@
 <?php
+if (!defined('ABSPATH')) exit;
 
 /**
  * Template Name: Page
@@ -9,6 +10,7 @@
  */
 
 get_header();
+global $post;
 
 $config = vt_get_config();
 
@@ -19,15 +21,15 @@ $full_width_attribute = $full_width ? 'full-width' : '';
 
 
 <?php if(vt_get_config('breadcrumbs_enabled')):?>
-    <div class="main-container" <?=$full_width_attribute?> >
+    <div class="main-container" <?php echo esc_attr($full_width_attribute); ?> >
         <div class="main-widget">
-            <?php echo get_breadcrumbs() ?>
+            <?php echo get_breadcrumbs(); ?>
         </div>
     </div>
 <?php endif;?>
 
 
-<div class="main-container" <?=$full_width_attribute?>>
+<div class="main-container" <?php echo esc_attr($full_width_attribute); ?>>
     <div class="main-widget">
         <div class="article-widget">
             <div class="page-title">
@@ -36,9 +38,10 @@ $full_width_attribute = $full_width ? 'full-width' : '';
 
             <div class="content-action">
                 <?php if( current_user_can( 'manage_options' ) ): ?>
-                    <a href="/wp-admin/post.php?post=<?php echo get_the_ID() ?>&action=edit" class="widget-action">
+                    <?php $edit_url = esc_url(get_edit_post_link(get_the_ID())); ?>
+                    <a href="<?php echo $edit_url; ?>" class="widget-action">
                         <i class="fa-solid fa-pen-to-square"></i>
-                        <span><?=__('Edit','vt')?></span>
+                        <span><?php echo esc_html(__('Edit','vt')); ?></span>
                     </a>
                 <?php endif ?>
             </div>
@@ -46,11 +49,14 @@ $full_width_attribute = $full_width ? 'full-width' : '';
             <div class="page-content content-style">
                 <?php
                 if (have_posts()) {
-
                     while (have_posts()) {
                         the_post();
                         the_content();
-                        // get_template_part( 'templates/content', get_post_type() );
+                        // 支持页面内分页 <!--nextpage-->
+                        wp_link_pages([
+                            'before' => '<div class="page-pagination">',
+                            'after'  => '</div>'
+                        ]);
                     }
                 }
                 ?>
@@ -64,9 +70,10 @@ $full_width_attribute = $full_width ? 'full-width' : '';
                 <?php dynamic_sidebar( 'default-sidebar' ); ?>
             <?php } ?>
 
-            <?= vt_theme_ad('ad_sidebar'); ?>
+            <?php echo vt_theme_ad('ad_sidebar'); ?>
         </div>
     <?php endif; ?>
 </div>
 
 <?php get_footer(); ?>
+

@@ -6,6 +6,8 @@
  * @link https://vtheme.cn
  */
 
+if (!defined('ABSPATH')) exit;
+
 get_header();
 
 // 获取全局变量
@@ -23,20 +25,20 @@ $gender = isset($user_meta['gender'][0]) ? $user_meta['gender'][0] : '0';
 
 // 获取当前用户会员等级
 $param_user_level = get_user_meta($param_user->ID, 'membership_level', true);
-$param_user_level = $param_user_level !=="" ? $param_user_level : 'free';
+$param_user_level = $param_user_level !== "" ? $param_user_level : 'free';
 
 $levels = array(
         'free' => __('Regular User', 'vt'),
         'vip' => __('VIP User', 'vt'),
         'svip' => __('SVIP User', 'vt')
-    );
+);
 $level_text = $levels[$param_user_level];
 
 ?>
 
 
 <div class="vt-account-banner">
-    <div class="title"><?=__('Account','vt')?></div>
+    <div class="title"><?php echo esc_html(__('Account','vt')); ?></div>
 </div>
 
 
@@ -46,28 +48,28 @@ $level_text = $levels[$param_user_level];
 <div class="vt-account-container">
     <div class="vt-account-wrapper">
         <div class="vt-account-panel">
-            <div class="vt-account-panel-title"><?php _e('Profile', 'vt'); ?></div>
+            <div class="vt-account-panel-title"><?php echo esc_html(__('Profile', 'vt')); ?></div>
 
             <div class="hero-content">
                 <div class="hero-avatar-widget">
                     <?php if(get_current_user_id() == $param_user->ID): ?>
                         <div class="avatar-upload-container">
                             <div class="avatar-wrapper" id="avatar-wrapper">
-                                <?php echo get_avatar($param_user->ID, 80, '', '', ''); ?>
+                                <?php echo get_avatar($param_user->ID, 80); ?>
                             </div>
                             <div class="avatar-upload-overlay">
-                                <span><?php _e('Upload Avatar', 'vt'); ?></span>
+                                <span><?php echo esc_html(__('Upload Avatar', 'vt')); ?></span>
                                 <input type="file" id="avatar-upload-input" accept="image/*" style="display: none;">
                             </div>
                         </div>
                     <?php else: ?>
-                        <?php echo get_avatar($param_user->ID, 80, '', '', ''); ?>
+                        <?php echo get_avatar($param_user->ID, 80); ?>
                     <?php endif; ?>
                 </div>
                 <div class="hero-user-info">
                     <h1 class="hero-display-name">
                         <?php echo esc_html($param_user->display_name); ?>
-                        <div class="hero-level <?=$param_user_level?>"><i class="fa-solid fa-gem"></i><?=$level_text?></div>
+                        <div class="hero-level <?php echo esc_attr($param_user_level); ?>"><i class="fa-solid fa-gem"></i><?php echo esc_html($level_text); ?></div>
                     </h1>
                     <p class="hero-bio"><?php echo esc_html($param_user->description ? $param_user->description : __('No bio yet', 'vt')); ?></p>
                 </div>
@@ -75,43 +77,43 @@ $level_text = $levels[$param_user_level];
 
             <div class="form">
                 <div class="field field-text">
-                    <label for="user_login"><?php _e('Username:', 'vt'); ?></label>
-                    <input name="user_login" id="user_login" type="text" value="<?php echo $param_user->user_login?>" disabled>
+                    <label for="user_login"><?php echo esc_html(__('Username:', 'vt')); ?></label>
+                    <input name="user_login" id="user_login" type="text" value="<?php echo esc_attr($param_user->user_login); ?>" disabled>
                 </div>
                 <div class="field field-text">
-                    <label for="nickname"><?php _e('Nickname:', 'vt'); ?></label>
-                    <input name="nickname" id="nickname" type="text" value="<?php echo $param_user->display_name?>">
+                    <label for="nickname"><?php echo esc_html(__('Nickname:', 'vt')); ?></label>
+                    <input name="nickname" id="nickname" type="text" value="<?php echo esc_attr($param_user->display_name); ?>">
                 </div>
                 <div class="field gender">
-                    <label><?php _e('Gender:', 'vt'); ?></label>
+                    <label><?php echo esc_html(__('Gender:', 'vt')); ?></label>
                     <div class="radio-group">                        
                         <label for="gender_1">
-                            <input type="radio" name="gender" id="gender_1" value="1" <?php echo $gender == '1' ? 'checked' : ''; ?>>    
-                            <?php _e('Male', 'vt'); ?>
+                            <input type="radio" name="gender" id="gender_1" value="1" <?php echo esc_attr($gender == '1' ? 'checked' : ''); ?>>    
+                            <?php echo esc_html(__('Male', 'vt')); ?>
                         </label>
                     
                         <label for="gender_2">
-                            <input type="radio" name="gender" id="gender_2" value="2" <?php echo $gender == '2' ? 'checked' : ''; ?>>    
-                            <?php _e('Female', 'vt'); ?>
+                            <input type="radio" name="gender" id="gender_2" value="2" <?php echo esc_attr($gender == '2' ? 'checked' : ''); ?>>    
+                            <?php echo esc_html(__('Female', 'vt')); ?>
                         </label>
 
                         <label for="gender_0">
-                            <input type="radio" name="gender" id="gender_0" value="0" <?php echo $gender == '0' ? 'checked' : ''; ?>>
-                            <?php _e('Secret', 'vt'); ?>
+                            <input type="radio" name="gender" id="gender_0" value="0" <?php echo esc_attr($gender == '0' ? 'checked' : ''); ?>>
+                            <?php echo esc_html(__('Secret', 'vt')); ?>
                         </label>
                     </div>
                 </div>
                 <div class="field field-text">
-                    <label for="email"><?php _e('Email:', 'vt'); ?></label>
-                    <input name="email" id="email" type="email" value="<?php echo $param_user->user_email?>" disabled>
+                    <label for="email"><?php echo esc_html(__('Email:', 'vt')); ?></label>
+                    <input name="email" id="email" type="email" value="<?php echo esc_attr($param_user->user_email); ?>" disabled>
                 </div>
                 <!-- 手机号字段已隐藏 -->
                 <div class="field field-text textarea">
-                    <label for="description"><?php _e('Bio:', 'vt'); ?></label>
-                    <textarea name="description" id="description" cols="30" rows="5"><?php echo $param_user->description?></textarea>
+                    <label for="description"><?php echo esc_html(__('Bio:', 'vt')); ?></label>
+                    <textarea name="description" id="description" cols="30" rows="5"><?php echo esc_textarea($param_user->description); ?></textarea>
                 </div>
                 <div class="field">
-                    <button class="btn btn-primary update-user"><?php _e('Confirm', 'vt'); ?></button>
+                    <button class="btn btn-primary update-user"><?php echo esc_html(__('Confirm', 'vt')); ?></button>
                 </div>
             </div>
         </div>
@@ -127,8 +129,6 @@ $account_ajax_object = array(
 ?>
 <script type="text/javascript">
 var account_ajax_object = <?php echo json_encode($account_ajax_object); ?>;
-console.log('account_ajax_object', account_ajax_object);
-
 </script>
 
 <script>
@@ -265,8 +265,6 @@ document.querySelector(".update-user").addEventListener("click", function(e) {
     requestData.nickname = document.querySelector("input[name='nickname']").value;
     requestData.gender = document.querySelector("input[name='gender']:checked").value;
     requestData.description = document.querySelector("textarea[name='description']").value;
-    // 不包含手机号和邮箱，因为它们被禁用了
-    requestData.email = "<?php echo $param_user->user_email?>"; // 使用原始邮箱值
 
     fetch(url, {
         method: 'POST',

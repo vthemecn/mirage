@@ -1,9 +1,18 @@
 <?php
+/**
+ * Copyright (c) vtheme.cn
+ *
+ * @author vthemecn <mail@vtheme.cn>
+ * @link https://vtheme.cn
+ */
+
+if (!defined('ABSPATH')) exit;
 
 /**
  * 后台编辑分类页，添加自定义字段
  */
 
+if (!defined('ABSPATH')) exit;
 
 // 分类添加页字段
 function vt_add_category_field()
@@ -148,7 +157,8 @@ function vt_save_category_data($term_id)
     // 保存排序字段
     global $wpdb;
     if (isset($_POST['_term_order'])) {
-        $wpdb->update($wpdb->terms, array('term_group' => $_POST['_term_order']), array('term_id' => $term_id));
+        $sort_val = intval($_POST['_term_order']);
+        $wpdb->update($wpdb->terms, array('term_group' => $sort_val), array('term_id' => $term_id));
     }
 }
 add_action('created_category', 'vt_save_category_data', 10, 1);
