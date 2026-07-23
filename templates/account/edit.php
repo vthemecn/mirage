@@ -77,15 +77,15 @@ $level_text = $levels[$param_user_level];
 
             <div class="form">
                 <div class="field field-text">
-                    <label for="user_login"><?php echo esc_html(__('Username:', 'vt')); ?></label>
+                    <label for="user_login"><?php echo esc_html(__('Username', 'vt')); ?>:</label>
                     <input name="user_login" id="user_login" type="text" value="<?php echo esc_attr($param_user->user_login); ?>" disabled>
                 </div>
                 <div class="field field-text">
-                    <label for="nickname"><?php echo esc_html(__('Nickname:', 'vt')); ?></label>
+                    <label for="nickname"><?php echo esc_html(__('Nickname', 'vt')); ?>:</label>
                     <input name="nickname" id="nickname" type="text" value="<?php echo esc_attr($param_user->display_name); ?>">
                 </div>
                 <div class="field gender">
-                    <label><?php echo esc_html(__('Gender:', 'vt')); ?></label>
+                    <label><?php echo esc_html(__('Gender', 'vt')); ?></label>
                     <div class="radio-group">                        
                         <label for="gender_1">
                             <input type="radio" name="gender" id="gender_1" value="1" <?php echo esc_attr($gender == '1' ? 'checked' : ''); ?>>    
@@ -104,12 +104,12 @@ $level_text = $levels[$param_user_level];
                     </div>
                 </div>
                 <div class="field field-text">
-                    <label for="email"><?php echo esc_html(__('Email:', 'vt')); ?></label>
+                    <label for="email"><?php echo esc_html(__('Email', 'vt')); ?>:</label>
                     <input name="email" id="email" type="email" value="<?php echo esc_attr($param_user->user_email); ?>" disabled>
                 </div>
                 <!-- 手机号字段已隐藏 -->
                 <div class="field field-text textarea">
-                    <label for="description"><?php echo esc_html(__('Bio:', 'vt')); ?></label>
+                    <label for="description"><?php echo esc_html(__('Bio', 'vt')); ?>:</label>
                     <textarea name="description" id="description" cols="30" rows="5"><?php echo esc_textarea($param_user->description); ?></textarea>
                 </div>
                 <div class="field">

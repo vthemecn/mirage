@@ -393,3 +393,10 @@ var post_object = {
 <?php endif ?>
 
 <?php get_footer(); ?>
+
+<style>
+/* 第三层评论隐藏回复按钮 */
+ul.children > li.child > ul.children > li.child .reply-link{
+    display:none !important;
+}
+</style>

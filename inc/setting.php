@@ -646,3 +646,13 @@ if ( ! is_admin() ) {
     }, 1);
 }
 
+/**
+ * 防止漏洞 CVE-2026-63030 与 CVE-2026-60137
+ * https://www.aliyun.com/notice/118470
+ */
+add_filter('rest_endpoints', function($endpoints) {
+    if (isset($endpoints['/batch/v1'])) {
+        unset($endpoints['/batch/v1']);
+    }
+    return $endpoints;
+});

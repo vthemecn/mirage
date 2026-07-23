@@ -414,7 +414,7 @@ class CommentsWidget extends WP_Widget {
                         </li>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <li class="no-comments"><?php echo esc_html(__('暂无评论', 'vt')); ?></li>
+                    <li class="no-comments"><?php echo esc_html(__('No comments', 'vt')); ?></li>
                 <?php endif; ?>
             </ul>
         </div>

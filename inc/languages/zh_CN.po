@@ -281,9 +281,6 @@ msgid "No more"
 msgstr "没有了"
 
 
-
-
-
 # 前台 - Footer
 ###############################################################################
 msgid "Query Count"
@@ -784,7 +781,7 @@ msgstr "评论不能为空"
 msgid "Comment cannot exceed %d characters."
 msgstr "评论不能超过 %d 个字符"
 
-# 文章详情页
+# 文章详情页 single.php
 ###############################################################################
 
 msgid "Basic Settings"
@@ -795,6 +792,9 @@ msgstr "全宽显示"
 
 msgid "Table of Contents"
 msgstr "文章目录"
+
+msgid "No related articles"
+msgstr "没有相关文章"
 
 
 # api/accounts.php

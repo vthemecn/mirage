@@ -115,7 +115,7 @@ $current_user = wp_get_current_user();
                             <div class="user-header login-button open-login-dialog">
                                 <?php echo get_avatar($current_user->ID, 80); ?>
                                 <div class="user-meta">
-                                    <div class="user-nickname" style="cursor: pointer;"><?php echo esc_html(__('请登录', 'vt')); ?></div>
+                                    <div class="user-nickname" style="cursor: pointer;"><?php echo esc_html(__('Please log in', 'vt')); ?></div>
                                     <div class="user-more"></div>
                                 </div>
                             </div>

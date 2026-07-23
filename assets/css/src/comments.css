@@ -262,10 +262,10 @@
   font-size: var(--vt-font-size-sm);
   color: var(--vt-color-primary);
   line-height: 28px;
+  margin: 0 10px 0 0;
 }
 .comment-item .comment-actions .delete-comment{
   color: var(--vt-color-danger);
-  margin: 0 0 0 10px;
 }
 
 .no-comments {
@@ -396,3 +396,15 @@
 }
 
 
+/**
+ * 评论只有三层套嵌
+ */
+/* 默认全部隐藏回复按钮 */
+.comment-list .reply-link {
+  display: none !important;
+}
+/* 只让 depth-1 depth-2 显示 */
+.comment-list li.depth-1 > .comment-item .reply-link,
+.comment-list li.depth-2 > .comment-item .reply-link {
+  display: inline-block !important;
+}

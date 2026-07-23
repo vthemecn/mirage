@@ -672,12 +672,12 @@ CSF::createSection( $prefix, array(
                 array(
                     'id'      => 'title',
                     'type'    => 'text',
-                    'title'   => __('标题','vt'),
+                    'title'   => __('Title','vt'),
                 ),
                 array(
                     'id'          => 'image',
                     'type'        => 'upload',
-                    'title'       => __('上传','vt'),
+                    'title'       => __('Upload','vt'),
                     'library'     => 'image',
                     'placeholder' => 'http://',
                     'preview'     => true
@@ -686,11 +686,11 @@ CSF::createSection( $prefix, array(
             ),
             'default' => array(
                             array(
-                                'title' => __('扫描二维码','vt'),
+                                'title' => __('Scan QR code','vt'),
                                 'image' => get_template_directory_uri() . '/assets/images/qrcode.jpg'
                             ),
                             array(
-                                'title' => __('扫描二维码','vt'),
+                                'title' => __('Scan QR code','vt'),
                                 'image' => get_template_directory_uri() . '/assets/images/qrcode.jpg'
                             )
                         )
