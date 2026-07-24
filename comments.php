@@ -110,6 +110,21 @@ $comment_count = get_comments_number();
 </div>
 
 
+<?php
+/**
+ * 评论层级根据系统设置，最多支持3级，三级以后不显示回复按钮
+ */
+$depth = (int) get_option('thread_comments_depth', 3);
+?>
+<?php if ( $depth == 2 ) : ?>
+	<style>
+	ol.comment-list > li > ul.children .reply-link{ display:none !important; }
+	</style>
+<?php elseif ( $depth >= 3 ) : ?>
+	<style>
+	ol.comment-list > li > ul.children > li > ul.children .reply-link{ display:none !important; }
+	</style>
+<?php endif; ?>
 
 
 <?php
@@ -203,8 +218,6 @@ function vt_comment($comment, $args, $depth)
 
 
 <?php
-
-
 function get_top_level_comment_count($post_id) {
     global $wpdb;
 

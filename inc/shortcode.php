@@ -9,73 +9,6 @@
 if (!defined('ABSPATH')) exit;
 
 
-/**
- * @param  $atts    shortcode 的各个参数
- * @param  $content 标签内的内容
- * @return          html string
- */
-function test_shortcode($atts, $content = null){
-    $args = shortcode_atts(array( "title" => '标题' ), $atts);
-    $title = esc_html($args['title']);
-    $inner = wp_kses_post($content);
-
-    return '<div class="myshortcode">
-            <h3>'. $title .'</h3>
-            <p>'. $inner .'</p>
-        </div>';
-}
- 
-add_shortcode("test", "test_shortcode");
-
-
-// 评论后可见内容
-function comment_visible_shortcode($atts, $content = null) {
-    if (is_feed() || wp_doing_ajax()) {
-        return '';
-    }
-    
-    if (is_user_logged_in()) {
-        // 已登录用户：检查是否有评论
-        global $current_user, $post;
-        if ( empty($post->ID) ) return '';
-
-        $user_email = $current_user->user_email;
-        $comment_count = get_comments([
-            'post_id' => $post->ID,
-            'author_email' => $user_email,
-            'count' => true,
-            'status' => 'approve'
-        ]);
-        if ($comment_count > 0) {
-            return '<div class="privilege-content-wrapper comment-required">
-                        <div class="privilege-indicator"><i class="fa-solid fa-lock"></i>评论可见</div>' . do_shortcode($content) . '</div>';
-        }
-    } else {
-        // 未登录游客：检查当前会话是否在此文章发表过评论
-        global $post;
-        // if ( ! session_id() ) session_start();
-        $session_key = 'comment_unlock_article_'.$post->ID;
-        if ( !empty($_SESSION[$session_key]) ) {
-            return '<div class="privilege-content-wrapper comment-required">
-                        <div class="privilege-indicator"><i class="fa-solid fa-lock"></i>评论可见</div>' . do_shortcode($content) . '</div>';
-        }
-    }
-
-    return json_encode($_SESSION) . '<div class="privilege-content-wrapper comment-required">
-        <div class="privilege-indicator"><i class="fa-solid fa-lock"></i>评论可见</div>
-        <div class="privilege-content">
-            <div class="privilege-title">
-                <i class="fa-solid fa-comment"></i>评论后可查看隐藏内容
-            </div>
-            <div class="privilege-action">
-                <a href="javascript:void(0)" class="privilege-btn open-login-dialog">发表评论</a>
-            </div>
-        </div>
-    </div>';
-}
-add_shortcode('comment', 'comment_visible_shortcode');
-
-
 // 登录用户可见内容
 function logged_in_visible_shortcode($atts, $content = null) {
     if (is_feed() || wp_doing_ajax()) {
@@ -116,51 +49,138 @@ function vip_visible_shortcode($atts, $content = null) {
                     <i class="fa-solid fa-crown"></i>VIP会员专享内容
                 </div>
                 <div class="privilege-action">
-                    <a href="javascript:void(0)" class="privilege-btn open-login-dialog">登录查看</a>
+                    <a href="javascript:void(0)" class="privilege-btn open-login-dialog">立即登录</a>
                 </div>
             </div>
         </div>';
     }
 
+    // 获取当前登录用户对象
     $user = wp_get_current_user();
     
-    // 检查是否具有特定权限或角色
-    $atts = shortcode_atts(array(
-        'role' => '',
-        'capability' => ''
-    ), $atts);
+    // 从用户元数据中获取会员等级
+    $membership_level = get_user_meta($user->ID, 'membership_level', true);
     
-    if (!empty($atts['role'])) {
-        // 检查用户角色
-        if (in_array($atts['role'], (array) $user->roles)) {
-            return '<div class="privilege-content-wrapper vip-required">' . do_shortcode($content) . '</div>';
-        }
-    } elseif (!empty($atts['capability'])) {
-        // 检查用户权限
-        if (current_user_can($atts['capability'])) {
-            return '<div class="privilege-content-wrapper vip-required">' . do_shortcode($content) . '</div>';
-        }
-    } else {
-        // 默认检查用户是否具有特殊权限
-        if (current_user_can('read_vip_content') || in_array('vip', (array) $user->roles) || in_array('administrator', (array) $user->roles)) {
-            return '<div class="privilege-content-wrapper vip-required">
-                        <div class="privilege-indicator">VIP可见</div>' . do_shortcode($content) . '</div>';
-        }
+    // 检查会员等级是否为 vip 或 svip
+    if ($membership_level === 'vip' || $membership_level === 'svip') {
+        // 如果是 VIP 或 SVIP，显示内容
+        return '<div class="privilege-content-wrapper vip-required">' . do_shortcode($content) . '</div>';
     }
 
+    // 如果不是 VIP 或 SVIP，显示提示信息
     return '<div class="privilege-content-wrapper vip-required">
         <div class="privilege-indicator">VIP可见</div>
         <div class="privilege-content">
             <div class="privilege-title">
                 <i class="fa-solid fa-gem"></i>此内容仅限VIP会员查看
             </div>
-            <div class="privilege-action">
-                <a href="javascript:void(0)" class="privilege-btn open-login-dialog">登录升级</a>
-            </div>
         </div>
     </div>';
 }
 add_shortcode('vip', 'vip_visible_shortcode');
+
+
+/**
+ * 评论后可见内容短代码
+ * 用法: [comment]隐藏内容[/comment]
+ */
+function comment_visible_shortcode($atts, $content = null) {
+    // 1. RSS / AJAX 中不处理
+    if (is_feed() || wp_doing_ajax()) {
+        return '';
+    }
+
+    // 2. 内容为空直接返回
+    if (empty($content)) {
+        return '';
+    }
+
+    global $post;
+    if (empty($post->ID)) {
+        return '';
+    }
+
+    $post_id = $post->ID;
+
+    // 3. 管理员/博主始终可见
+    if (current_user_can('edit_post', $post_id)) {
+        return '<div class="privilege-content-wrapper comment-required">'
+             . '<div class="privilege-indicator"><i class="fa-solid fa-lock-open"></i> 隐藏内容</div>'
+             . do_shortcode($content)
+             . '</div>';
+    }
+
+    // 4. 检查是否已评论（带缓存）
+    $has_commented = _user_has_commented_post($post_id);
+
+    // 5. 已评论 → 显示内容
+    if ($has_commented) {
+        return '<div class="privilege-content-wrapper comment-required">'
+             . '<div class="privilege-indicator"><i class="fa-solid fa-lock-open"></i> 评论可见</div>'
+             . do_shortcode($content)
+             . '</div>';
+    }
+
+    // 6. 未登录 → 提示登录
+    if (!is_user_logged_in()) {
+        return '<div class="privilege-content-wrapper comment-required">
+                    <div class="privilege-indicator"><i class="fa-solid fa-lock"></i> 评论可见</div>
+                    <div class="privilege-content">
+                        <div class="privilege-title"><i class="fa-solid fa-comment"></i>评论后可查看隐藏内容</div>
+                        <div class="privilege-action">
+                            <a href="javascript:void(0)" class="privilege-btn open-login-dialog">立即登录</a>
+                        </div>
+                    </div>
+                </div>';
+    }
+
+    // 7. 已登录但未评论 → 提示评论
+    return '<div class="privilege-content-wrapper comment-required">
+                <div class="privilege-indicator"><i class="fa-solid fa-lock"></i> 评论可见</div>
+                <div class="privilege-content">
+                    <div class="privilege-title"><i class="fa-solid fa-comment"></i>评论后可查看隐藏内容</div>
+                </div>
+            </div>';
+}
+add_shortcode('comment', 'comment_visible_shortcode');
+
+/**
+ * 判断当前用户是否已评论指定文章（带请求级缓存）
+ * 兼容登录用户和游客（通过 Cookie 中的邮箱匹配）
+ */
+function _user_has_commented_post($post_id) {
+    static $cache = [];
+
+    if (isset($cache[$post_id])) {
+        return $cache[$post_id];
+    }
+
+    $email = '';
+
+    if (is_user_logged_in()) {
+        $email = wp_get_current_user()->user_email;
+    } elseif (isset($_COOKIE['comment_author_email_' . COOKIEHASH])) {
+        // 游客：从 WordPress 默认评论 Cookie 中获取邮箱
+        $email = sanitize_email(str_replace('%40', '@', $_COOKIE['comment_author_email_' . COOKIEHASH]));
+    }
+
+    if (empty($email)) {
+        $cache[$post_id] = false;
+        return false;
+    }
+
+    // 只查1条，避免全表扫描
+    $comments = get_comments([
+        'post_id'      => $post_id,
+        'author_email' => $email,
+        'status'       => 'approve',
+        'number'       => 1,       // ← 关键：只取1条，性能更好
+        'count'        => false,   // ← 不需要 COUNT，直接判断结果
+    ]);
+
+    $cache[$post_id] = !empty($comments);
+    return $cache[$post_id];
+}
 
 
 function custom_clean_excerpt($content) {
@@ -199,13 +219,3 @@ function vt_clean_the_excerpt($content) {
     return trim($content);
 }
 
-
-add_action('comment_post', function($comment_id, $approved, $commentdata){
-    // 仅游客评论
-    if( empty($commentdata['user_id']) ){
-        if ( ! session_id() ) session_start();
-        // 标记当前会话在此文章已评论
-        $key = 'comment_unlock_article_'.$commentdata['comment_post_ID'];
-        $_SESSION[$key] = true;
-    }
-},10,3);

@@ -400,11 +400,17 @@
  * 评论只有三层套嵌
  */
 /* 默认全部隐藏回复按钮 */
-.comment-list .reply-link {
+/* .comment-list .reply-link {
   display: none !important;
-}
+} */
 /* 只让 depth-1 depth-2 显示 */
-.comment-list li.depth-1 > .comment-item .reply-link,
+/* .comment-list li.depth-1 > .comment-item .reply-link,
 .comment-list li.depth-2 > .comment-item .reply-link {
   display: inline-block !important;
-}
+} */
+
+/* 第三层评论隐藏回复按钮 */
+/* ul.children > li.child > ul.children > li.child .reply-link{
+  display:none !important;
+} */
+

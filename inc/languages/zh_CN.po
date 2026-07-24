@@ -638,6 +638,12 @@ msgstr "有效"
 msgid "Your account has been disabled."
 msgstr "您的账号已被禁止访问。"
 
+msgid "Login page protection"
+msgstr "登录页安全防护"
+
+msgid "When enabled, users cannot register or reset passwords via wp-login.php."
+msgstr "启用后，用户将无法通过 wp-login.php 进行注册或重置密码。"
+
 
 # 配置页面 - 邮箱设置
 ###############################################################################

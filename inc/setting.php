@@ -16,20 +16,21 @@ vt_footer_check();
 function vt_custom_js_and_css() {
     $version = wp_get_theme()->get('Version');
 
-    wp_enqueue_style('customstyle', get_template_directory_uri() . '/assets/css/style.css', array(), $version, 'all');
+    wp_enqueue_style('mirage', THEME_URL . '/assets/css/style.css', array(), $version, 'all');
 
-    wp_enqueue_script('mirage', get_theme_file_uri('/assets/js/index.js'), [], $version, true);
+    wp_enqueue_style('fontawesome', THEME_URL . '/assets/lib/fontawesome/css/fontawesome.min.css', array(), $version, 'all');
+    wp_enqueue_style('fontawesome-solid', THEME_URL . '/assets/lib/fontawesome/css/solid.min.css', array('fontawesome'), $version, 'all');
+
+    wp_enqueue_style('swiper', THEME_URL . '/assets/lib/swiper/swiper-bundle.min.css', array(), $version, 'all');
+    wp_enqueue_script('swiper', THEME_URL . '/assets/lib/swiper/swiper-bundle.min.js', array(), $version, true);
+
+    wp_enqueue_script('qrcode', THEME_URL . '/assets/lib/qrcode.js', array(), $version, true);
+    wp_enqueue_script('html2canvas', THEME_URL . '/assets/lib/html2canvas.js', array(), $version, true);
+
+    wp_enqueue_script('mirage', THEME_URL . '/assets/js/index.js', ['swiper', 'qrcode', 'html2canvas'], $version, true);
 
     // wp_localize_script('mirage', 'i18n', vt_i18n_strings());
     wp_localize_script('mirage', 'i18n', vt_get_translations_cached());
-
-    // $current_user_id = get_current_user_id();
-    // 本地化脚本，传递AJAX URL和其他数据到前端
-    // wp_localize_script('mirage', 'ajax_object', array(
-    //     'ajax_url' => admin_url('admin-ajax.php'),
-    //     'nonce' => wp_create_nonce('ajax_nonce'),
-    //     'current_user_id' => $current_user_id
-    // ));
 }
 add_action('wp_enqueue_scripts', 'vt_custom_js_and_css');
 
@@ -629,25 +630,7 @@ add_filter('auth_cookie_samesite', function() { return 'Lax'; });
 
 
 /**
- * 这个地方是为了让未登录用户查看评论后可看内容而设置的
- * 考虑移除
- */
-if ( ! is_admin() ) {
-    add_action('init', function () {
-        if ( session_id() ) return;
-        
-        session_start([
-            'cookie_httponly'  => true,
-            'cookie_secure'    => is_ssl(),
-            'cookie_samesite'  => 'Lax', // 防御CSRF 关键配置
-            'use_strict_mode'  => true,  // 禁止复用未初始化的session id，会话固定防护
-            'cache_limiter'    => ''     // 避免缓存头冲突
-        ]);
-    }, 1);
-}
-
-/**
- * 防止漏洞 CVE-2026-63030 与 CVE-2026-60137
+ * 防止漏洞 wp2shell CVE-2026-63030 与 CVE-2026-60137
  * https://www.aliyun.com/notice/118470
  */
 add_filter('rest_endpoints', function($endpoints) {
@@ -656,3 +639,60 @@ add_filter('rest_endpoints', function($endpoints) {
     }
     return $endpoints;
 });
+
+/**
+ * 禁用 wp-login.php 的密码重置和注册功能
+ */
+function disable_wp_login_register_and_reset() {
+    if ( !vt_get_config('login_page_protection', false) ) return;
+    
+    if ( strpos( $_SERVER['SCRIPT_NAME'], 'wp-login.php' ) !== false ) {
+        $action = isset( $_GET['action'] ) ? $_GET['action'] : '';
+        // 1. 禁用注册功能：如果 action 为 register，则重定向回登录页
+        if ( $action === 'register' ) {
+            wp_redirect( wp_login_url() );
+            exit;
+        }
+
+        // 2. 禁用密码重置功能：如果 action 为 lostpassword 或 retrievepassword
+        if ( in_array( $action, array( 'lostpassword', 'retrievepassword' ) ) ) {
+            wp_redirect( wp_login_url() );
+            exit;
+        }
+    }
+}
+add_action( 'login_init', 'disable_wp_login_register_and_reset' );
+
+// add_filter( 'lost_password_html_link', '__return_false' );
+// add_filter( 'register', '__return_empty_string' );
+
+
+/**
+ * 禁用 Gravatar，优先显示自定义头像，否则显示默认头像
+ */
+add_filter('get_avatar_url', 'custom_no_gravatar_logic', 10, 3);
+function custom_no_gravatar_logic($url, $id_or_email, $args) {
+    $default_avatar_url = THEME_URL . '/assets/images/avatar.jpg';
+    $custom_avatar_url = '';
+    $user_id = 0;
+
+    // 兼容不同的传入参数，提取出用户ID
+    if (is_numeric($id_or_email)) {
+        $user_id = (int) $id_or_email;
+    } elseif ($id_or_email instanceof WP_Comment) {
+        $user_id = (int) $id_or_email->user_id;
+    } elseif ($id_or_email instanceof WP_User) {
+        $user_id = (int) $id_or_email->ID;
+    }
+
+    // 如果是注册用户，去查询自定义头像
+    if ($user_id > 0) {
+        $custom_avatar_url = get_user_meta($user_id, 'user_avatar_attachment_id', true);
+    }
+
+    if (!empty($custom_avatar_url)) {
+        return $custom_avatar_url;
+    } else {
+        return $default_avatar_url;
+    }
+}

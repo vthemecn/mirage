@@ -28,22 +28,18 @@ $current_user = wp_get_current_user();
     <meta charset="<?php bloginfo('charset'); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="api-url" content="<?php echo esc_url(home_url()); ?>">
-    <?php wp_head(); ?>
-
+    
     <?php
-    require_once THEME_DIR . '/templates/seo.php';
     require_once THEME_DIR . '/templates/css.php';
+    require_once THEME_DIR . '/templates/seo.php';
     ?>
 
-    <link rel="stylesheet" type="text/css" href="<?php echo esc_url(THEME_URL); ?>/assets/lib/fontawesome/css/fontawesome.min.css" />
-    <link rel="stylesheet" type="text/css" href="<?php echo esc_url(THEME_URL); ?>/assets/lib/fontawesome/css/solid.min.css" />
+    <?php wp_head(); ?>
 
-    <link rel="stylesheet" type="text/css" href="<?php echo esc_url(get_template_directory_uri()); ?>/assets/lib/swiper/swiper-bundle.min.css" />
-    <script src="<?php echo esc_url(get_template_directory_uri()); ?>/assets/lib/swiper/swiper-bundle.min.js"></script>
 </head>
 
 
-<body class="<?php echo esc_attr($dark_mode_class); ?> <?php echo esc_attr($sticky_header); ?>" >
+<body class="<?php echo esc_attr($dark_mode_class); ?>" <?php echo esc_attr($sticky_header); ?>>
     
     <?php wp_body_open(); ?>
 

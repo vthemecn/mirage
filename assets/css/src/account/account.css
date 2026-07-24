@@ -142,6 +142,7 @@
   background: var(--vt-bg-color-card);
   padding: 0 8px 30px 0;
   box-sizing: border-box;
+  align-items: flex-start;
 }
 
 .hero-avatar-widget {
@@ -152,6 +153,7 @@
   border: 4px solid var(--vt-bg-color-card);
   border-radius: var(--vt-border-radius);
   box-shadow: 0 0 5px rgba(0,0,0,0.2);
+  flex-shrink: 0;
 }
 
 .hero-avatar-widget img {

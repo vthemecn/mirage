@@ -1912,6 +1912,7 @@ input:focus + .form-help {
   background: var(--vt-bg-color-card);
   padding: 0 8px 30px 0;
   box-sizing: border-box;
+  align-items: flex-start;
 }
 
 .hero-avatar-widget {
@@ -1922,6 +1923,7 @@ input:focus + .form-help {
   border: 4px solid var(--vt-bg-color-card);
   border-radius: var(--vt-border-radius);
   box-shadow: 0 0 5px rgba(0,0,0,0.2);
+  flex-shrink: 0;
 }
 
 .hero-avatar-widget img {
@@ -2663,7 +2665,6 @@ ul.toc_list .level-6 a{ padding:0 0 0 60px; }
   padding: 20px 10px;
   border: 2px dashed var(--vt-border-color);
   border-radius: var(--vt-border-radius);
-  min-height: 180px;
   overflow: hidden;
   background-color: #eaf6ff;
   box-sizing: border-box;
@@ -3581,14 +3582,21 @@ ul.toc_list .level-6 a{ padding:0 0 0 60px; }
  * 评论只有三层套嵌
  */
 /* 默认全部隐藏回复按钮 */
-.comment-list .reply-link {
+/* .comment-list .reply-link {
   display: none !important;
-}
+} */
 /* 只让 depth-1 depth-2 显示 */
-.comment-list li.depth-1 > .comment-item .reply-link,
+/* .comment-list li.depth-1 > .comment-item .reply-link,
 .comment-list li.depth-2 > .comment-item .reply-link {
   display: inline-block !important;
-}
+} */
+
+/* 第三层评论隐藏回复按钮 */
+/* ul.children > li.child > ul.children > li.child .reply-link{
+  display:none !important;
+} */
+
+
 /**
  * header 移动端菜单
  */
@@ -4755,6 +4763,7 @@ footer[darkness] a {
   box-shadow: 0 0 3px 0 var(--vt-shadow-color);
   border-radius: var(--vt-border-radius);
   margin: 0px 0 0 0;
+  padding: 20px 0;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -4859,13 +4868,13 @@ body.dark-mode .user-card {
   box-sizing: border-box;
 }
 .tag-container .tag-list {
+  box-sizing: border-box;
   clear: both;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
-  margin-right: -10px;
-  margin: 10px -10px 15px 15px;
-  padding: 0;
+  margin: 0;
+  padding: 15px;
   max-height: 380px;
   overflow-y: scroll;
 }

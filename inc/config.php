@@ -907,6 +907,14 @@ CSF::createSection( $prefix, array(
             'title'   => __('VIP Avatar Upload','vt'),
             'default' => true
         ),
+        array(
+            'id'      => 'login_page_protection',
+            'type'    => 'switcher',
+            'title'   => __('Login page protection','vt'),
+            'default' => false,
+            'desc'    => __('When enabled, users cannot register or reset passwords via wp-login.php.','vt')
+        ),
+
         // array(
         //     'id'      => 'turnstile',
         //     'type'    => 'checkbox',

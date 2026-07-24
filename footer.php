@@ -16,7 +16,7 @@ $version = $current_theme->get('Version');
 ?>
 
 
-<footer class="footer <?php echo esc_attr($footer_bg_type); ?>" >
+<footer class="footer" <?php echo esc_attr($footer_bg_type); ?> >
 
     <?php if(vt_get_config('sns_items') && count($sns_items)):?>
         <div class="footer-sns">
@@ -71,10 +71,6 @@ if (!$current_user->ID) {
 }
 
 ?>
-
-<script src="<?php echo esc_url(get_template_directory_uri()); ?>/assets/lib/qrcode.js"></script>
-<script src="<?php echo esc_url(get_template_directory_uri()); ?>/assets/lib/html2canvas.js"></script>
-<!-- <script src="<?php echo esc_url(get_template_directory_uri()); ?>/assets/js/index.js?v=<?php echo esc_attr($version); ?>"></script> -->
 
 <?php wp_footer(); ?>
 
