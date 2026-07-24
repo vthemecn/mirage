@@ -62,7 +62,7 @@ if($query_posts->posts){
 <div class="main-container" <?=$full_width?> >
     <div class="main-widget">
         <?php if (have_posts()) : ?>
-            <div class="media-list <?= $vt_list_type_class; ?>">
+            <div class="media-list">
                 <?php
                 wp_reset_postdata();
 
