@@ -615,6 +615,10 @@ add_filter('rest_endpoints', function($endpoints) {
     if (isset($endpoints['/wp/v2/comments/(?P<id>[\d]+)'])) {
         unset($endpoints['/wp/v2/comments/(?P<id>[\d]+)']);
     }
+    // 防止 wp2shell 漏洞 https://www.aliyun.com/notice/118470
+    if (isset($endpoints['/batch/v1'])) {
+        unset($endpoints['/batch/v1']);
+    }
     return $endpoints;
 });
 
@@ -628,17 +632,6 @@ remove_action('wp_head', 'wp_generator');
 add_filter('auth_cookie_secure', '__return_true');
 add_filter('auth_cookie_samesite', function() { return 'Lax'; });
 
-
-/**
- * 防止漏洞 wp2shell CVE-2026-63030 与 CVE-2026-60137
- * https://www.aliyun.com/notice/118470
- */
-add_filter('rest_endpoints', function($endpoints) {
-    if (isset($endpoints['/batch/v1'])) {
-        unset($endpoints['/batch/v1']);
-    }
-    return $endpoints;
-});
 
 /**
  * 禁用 wp-login.php 的密码重置和注册功能

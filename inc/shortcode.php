@@ -64,7 +64,9 @@ function vip_visible_shortcode($atts, $content = null) {
     // 检查会员等级是否为 vip 或 svip
     if ($membership_level === 'vip' || $membership_level === 'svip') {
         // 如果是 VIP 或 SVIP，显示内容
-        return '<div class="privilege-content-wrapper vip-required">' . do_shortcode($content) . '</div>';
+        return '<div class="privilege-content-wrapper vip-required">' .
+                    '<div class="privilege-indicator"><i class="fa-solid fa-lock"></i>VIP可见</div>'
+                    . do_shortcode($content) . '</div>';
     }
 
     // 如果不是 VIP 或 SVIP，显示提示信息

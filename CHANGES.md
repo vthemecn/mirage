@@ -4,6 +4,14 @@
 ### TODO
 - 移动端点击mask关闭菜单
 
+
+### 3.12.1
+- fix 修复 templates/home/last.php 置顶文章导致的分页错误
+- fix 修复 category.php 全宽显示属性的问题
+- fix 修复 VIP 简码缺少提示
+- fix 隐藏文章页的推荐列表中的“置顶”标志
+- refactor 修改 footer 默认背景色
+
 ### 3.12.0
 - feat 可设置用户将无法通过 wp-login.php 进行注册或重置密码
 - feat 评论层级根据系统设置，最多支持3级，三级以后不显示回复按钮

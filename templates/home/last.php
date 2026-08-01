@@ -18,7 +18,7 @@ if($vt_list_type > 0){
 }
 ?>
 
-<div class="main-container" class="<?php echo esc_attr($full_width_class); ?>">
+<div class="main-container last" class="<?php echo esc_attr($full_width_class); ?>">
     <div class="main-widget">        
         <?= vt_theme_ad('ad_header'); ?>
 
@@ -105,7 +105,7 @@ if($vt_list_type > 0){
                     ?>
                 <?php else: ?>
                     <div class="no-content">
-                        <img src="<?php echo esc_url(bloginfo('template_url') . '/assets/images/empty.png'); ?>" alt="">
+                        <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/empty.png'); ?>" alt="">
                         <p><?php echo esc_html(__('No Content','vt')); ?></p>
                     </div>
                 <?php endif; ?>  
@@ -115,27 +115,29 @@ if($vt_list_type > 0){
 
         <?php
         // 分页逻辑需要重新计算（因为使用了自定义查询）
-        $total_sticky = !empty($sticky_posts) ? count($sticky_posts) : 0;
-
-        // 重新查询获取总数用于分页
-        $args = array(
-            'posts_per_page' => -1,
-            'ignore_sticky_posts' => true,
-            'fields' => 'ids'
-        );
-
-        if( $posts_ids ){
-            $args['category__in'] = $posts_ids;
-        }
-
-        if( $posts_not_in_ids ){
-            $args['category__not_in'] = $posts_not_in_ids;
-        }
-
-        $count_query = new WP_Query($args);
-        $total_posts = $count_query->found_posts;
-
-        // 计算总页数
+        // 【修改：废弃WP_Query计数，使用同条件SQL统计真实总条数，解决分页存在页面却空白问题】
+        $count_sql = "
+            SELECT COUNT(*) AS total FROM (
+                -- 置顶文章查询
+                (SELECT p.ID
+                FROM {$wpdb->posts} p
+                WHERE p.post_status = 'publish' 
+                AND p.post_type = 'post'
+                AND p.ID IN ($sticky_ids)
+                $cat_where)
+                
+                UNION ALL
+                
+                -- 普通文章查询
+                (SELECT p.ID
+                FROM {$wpdb->posts} p
+                WHERE p.post_status = 'publish' 
+                AND p.post_type = 'post'
+                AND p.ID NOT IN ($sticky_ids)
+                $cat_where)
+            ) as combined_results
+        ";
+        $total_posts = (int)$wpdb->get_var($count_sql);
         $max_num_pages = ceil($total_posts / $posts_per_page);
 
         $pagination = paginate_links([

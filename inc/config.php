@@ -505,7 +505,7 @@ CSF::createSection( $prefix, array(
             'type'  => 'radio',
             'title' => __('Background color','vt'),
             'options' => array('light' => __('light','vt'), 'darkness' => __('dark','vt')),
-            'default' => 'light',
+            'default' => 'darkness',
             'inline' => true
         ),
         array(

@@ -329,7 +329,9 @@ ul.toc_list .level-6 a{ padding:0 0 0 60px; }
 .related-posts-list .vt-card-item .vt-card-author span,
 .related-posts-list .vt-card-item .vt-user-post-stat-item:nth-child(2),
 .related-posts-list .vt-card-item .vt-user-post-stat-item:nth-child(3),
-.related-posts-list .vt-card-item .vt-card-excerpt{
+.related-posts-list .vt-card-item .vt-card-excerpt,
+.related-posts-list .vt-card-badget.sticky
+{
   display: none;
 }
 

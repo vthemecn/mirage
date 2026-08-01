@@ -6,9 +6,6 @@ $target = false ? 'target="_blank"' : '';
 $avatar = vt_get_custom_avatar_url($post->post_author);
 $post_id = $post->ID;
 
-// 获取主题URL常量
-$theme_url = defined('THEME_URL') ? THEME_URL : get_template_directory_uri();
-
 // 喜欢数量
 $like_counter = 0;
 $sql = "SELECT count(*) AS num FROM {$wpdb->prefix}vt_star WHERE object_id=%s AND type=%s";
@@ -19,24 +16,19 @@ $like_counter = $res['num'];
     <div class="vt-card-thumbnail">
         <a href="<?php the_permalink(); ?>" <?php echo esc_attr($target); ?> >
             <?php 
-            // 检查是否启用自动回退缩略图【已移除自动抓取正文图片逻辑】
-            $auto_fallback = vt_get_config('auto_fallback_thumbnail', false);
-            $has_thumbnail = has_post_thumbnail();
-            $fallback_image_url = '';
-            
+            $has_thumbnail = has_post_thumbnail(); 
             if ($has_thumbnail) : 
-                // 使用特色图片
                 $thumbnail_id = get_post_thumbnail_id();
                 $thumbnail_size = !empty($post->vt_image_size) ? $post->vt_image_size : 'medium';
                 $thumbnail_url = wp_get_attachment_image_src($thumbnail_id, $thumbnail_size)[0];
-                $placeholder_url = $theme_url . '/assets/images/placeholder.svg';
+                $placeholder_url = THEME_URL . '/assets/images/placeholder.svg';
                 ?>
                 <img class="lazyload-img" 
                      data-src="<?php echo esc_url($thumbnail_url); ?>" 
                      src="<?php echo esc_url($placeholder_url); ?>" 
                      alt="<?php the_title_attribute(); ?>" />
             <?php else : ?>
-                <img src="<?php echo esc_url($theme_url . '/assets/images/default.jpg'); ?>" alt="<?php the_title_attribute(); ?>" />
+                <img src="<?php echo esc_url(THEME_URL . '/assets/images/default.jpg'); ?>" alt="<?php the_title_attribute(); ?>" />
             <?php endif; ?>
             <div class="vt-card-badget-widget">
                 <?php if(is_sticky()): ?>

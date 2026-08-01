@@ -19,12 +19,12 @@ if ( empty($category) || is_wp_error($category) ) {
 }
 
 $full_width = get_term_meta( $cat, 'vt_full_width', true );
-$full_width_class = $full_width==1 ? 'full-width' : '';
+$full_width_attribute = $full_width==1 ? 'full-width' : '';
 
 $vt_list_type = get_term_meta( $cat, 'vt_list_type', true );
 $vt_list_type_class = '';
 if($vt_list_type > 0){
-    $vt_columns_num = vt_get_config('vt_columns', 3);
+    $vt_columns_num = vt_get_config('vt_columns');
     $vt_list_type_class = 'vt-column vt-column-' . $vt_columns_num;
 }
 
@@ -58,8 +58,7 @@ if($term_meta_thumbnail){
     </div>
 </div>
 
-
-<div class="main-container" class="<?php echo esc_attr($full_width_class); ?>">
+<div class="main-container" <?php echo esc_attr($full_width_attribute); ?> >
     <div class="main-widget">
         <?php
         // 获取基础参数
