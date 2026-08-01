@@ -4,6 +4,8 @@
 ### TODO
 - 移动端点击mask关闭菜单
 
+### 3.13.0
+- docs 修改了文档
 
 ### 3.12.1
 - fix 修复 templates/home/last.php 置顶文章导致的分页错误

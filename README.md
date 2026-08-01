@@ -1,20 +1,20 @@
-![Mirage](screenshot.png)
-
 Mirage 主题
 ======
 
 ## 主题简介
 Mirage 是一款开源的 WordPress 主题，支持自适应、暗黑模式、多语言等功能，可快速构建高质量的网站。
 
+![Mirage](screenshot.png)
+
 
 ## 主题特色
 - 开源无加密
+- 内置前台注册、登录和重置密码，支持限流
+- 内置前台用户中心
 - 支持白天与暗黑模式
 - 自定义主色调
 - 自适应设计，兼容多种主流浏览器
-- 支持简体中英俄日韩多种语言
-- 内置前台注册、登录和重置密码，支持限流
-- 内置前台用户中心
+- 多种语言支持
 - 支持短代码，登录后可见、评论可见、vip可见
 - 图片懒加载
 - 自定义SMTP支持
@@ -38,9 +38,9 @@ Mirage 是一款开源的 WordPress 主题，支持自适应、暗黑模式、�
 
 
 ## 文档
-- [项目官网](https://vtheme.cn/Mirage)
+- [项目官网](https://vtheme.cn/mirage)
+- [常见问题](https://vtheme.cn/archives/tag/mirage)
 - [版本历史](./CHANGES.md)
-- 如果您发现任何BUG，欢迎[联系我](https://vtheme.cn/contact)
 
 
 ## LICENSE
