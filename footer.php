@@ -47,7 +47,7 @@ $version = $current_theme->get('Version');
 
     <div class="footer-container">
         <?php echo wp_kses_post($footer_copyright); ?>
-        <span>
+        <span class="ignore">
             Theme by <a href="https://vtheme.cn/mirage" copyright target="_blank">Mirage</a>
         </span>
         <?php if($page_data_type == 1): ?>

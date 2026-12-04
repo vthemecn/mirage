@@ -640,7 +640,7 @@ function disable_wp_login_register_and_reset() {
     if ( !vt_get_config('login_page_protection', false) ) return;
     
     if ( strpos( $_SERVER['SCRIPT_NAME'], 'wp-login.php' ) !== false ) {
-        $action = isset( $_GET['action'] ) ? $_GET['action'] : '';
+        $action = isset( $_REQUEST['action'] ) ? $_REQUEST['action'] : '';
         // 1. 禁用注册功能：如果 action 为 register，则重定向回登录页
         if ( $action === 'register' ) {
             wp_redirect( wp_login_url() );

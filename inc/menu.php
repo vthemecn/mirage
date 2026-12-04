@@ -20,6 +20,21 @@ class MyMenu extends Walker_Nav_Menu
         'id'     => 'db_id',
     );
 
+    // 菜单标题HTML白名单：仅允许 i / span
+    protected function get_title_kses_rules()
+    {
+        return [
+            'i'    => [
+                'class' => [],
+                'style' => [],
+            ],
+            'span' => [
+                'class' => [],
+                'style' => [],
+            ],
+        ];
+    }
+
 
     public function start_lvl(&$output, $depth = 0, $args = array())
     {
@@ -69,12 +84,15 @@ class MyMenu extends Walker_Nav_Menu
         $output .= $indent . '<li' . $class_names . '>';
 
         $title = apply_filters('the_title', $menu_item->title, $menu_item->ID);
+        // 白名单过滤，只放行 i / span
+        $title = wp_kses($title, $this->get_title_kses_rules());
+
         $item_output  = $args->before;
 
         $item_output .= '<a' . $attributes . '>';
         $item_output .= $args->link_before . $title . $args->link_after;
-        // $item_output .= $args->link_before . esc_html($title) . $args->link_after;
-        if ( $args->walker->has_children ) {
+
+        if ( $this->has_children ) {
             $item_output .= '<i class="fa-solid fa-chevron-down"></i></a>';
         } else {
             $item_output .= '</a>';
@@ -148,6 +166,7 @@ class MyMenu extends Walker_Nav_Menu
 
 /******************************************************************************
  * 侧边小工具使用的自定义菜单
+ * 禁止HTML，标题直接esc_html
  */
 class SideMenu extends Walker_Nav_Menu
 {
@@ -206,20 +225,24 @@ class SideMenu extends Walker_Nav_Menu
         $output .= $indent . '<li' . $class_names . '>';
 
         $title = apply_filters('the_title', $menu_item->title, $menu_item->ID);
+        // 侧边菜单：直接esc_html，禁止任何HTML
+        $title = esc_html($title);
+
         $item_output  = $args->before;
 
         $item_output .= '<a' . $attributes . '>';
-        $item_output .= $args->link_before . esc_html($title) . $args->link_after;
+        $item_output .= $args->link_before . $title . $args->link_after;
 
 
-        if($depth == 1){
+        // 仅当是分类菜单才读取数量
+        if($depth == 1 && $menu_item->object === 'category'){
             $category = get_category($menu_item->object_id);
             if ($category && !is_wp_error($category)) {
                 $item_output .= '(' . esc_html( (string)$category->count ) . ')';
             }
         }
 
-        if ( $args->walker->has_children ) {
+        if ( $this->has_children ) {
             $item_output .= '<i class="fa-solid fa-chevron-up arrow"></i></a>';
         } else {
             $item_output .= '</a>';

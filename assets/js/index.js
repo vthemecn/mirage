@@ -857,7 +857,7 @@
     });
   }
 
-  var dialogTools$1 = { registerDialog };
+  var dialogTools = { registerDialog };
 
   /**
    * 文章页
@@ -1052,7 +1052,7 @@
     var shareSelector = document.querySelector('.share-poster');
     var shareDialog = document.querySelector('#share-dialog');
     if(!shareSelector || !shareDialog){ return; }
-    dialogTools$1.registerDialog(shareDialog);
+    dialogTools.registerDialog(shareDialog);
 
     shareSelector.addEventListener('click', function(e){
       // shareDialog.show();
@@ -1100,7 +1100,7 @@
 
     var coinDialog = document.querySelector('#coin-dialog');
     if(!coinButton){ return; }
-    dialogTools$1.registerDialog(coinDialog);
+    dialogTools.registerDialog(coinDialog);
 
     coinButton && coinButton.addEventListener('click', async e=> {
       coinDialog.showModal();
@@ -1577,7 +1577,7 @@
     // console.log('dialogElement', dialogElement);
     
     // 注册对话框功能
-    dialogTools$1.registerDialog(dialogElement);
+    dialogTools.registerDialog(dialogElement);
     
     // 打开登录对话框
     const loginBtns = document.querySelectorAll('.open-login-dialog');

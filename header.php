@@ -136,8 +136,8 @@ $current_user = wp_get_current_user();
                     'fallback_cb'       => 'MyMenu::fallback',  
                     'before'            => '',
                     'after'             => '',
-                    'link_before'       => '',
-                    'link_after'        => '',
+                    'link_before'       => '<span>',
+                    'link_after'        => '</span>',
                     'items_wrap'        => '<ul id="%1$s" class="%2$s">%3$s</ul>',  
                     'depth'             => 4, 
                     'walker'            => new MyMenu()
@@ -195,8 +195,8 @@ $current_user = wp_get_current_user();
                 'fallback_cb'       => 'MyMenu::fallback', 
                 'before'            => '',
                 'after'             => '',
-                'link_before'       => '',
-                'link_after'        => '',
+                'link_before'       => '<span>',
+                'link_after'        => '</span>',
                 'items_wrap'        => '<ul id="%1$s" class="%2$s">%3$s</ul>',
                 'depth'             => '4', 
                 'walker'            => new MyMenu()   
@@ -217,7 +217,7 @@ $current_user = wp_get_current_user();
                 <?php endif; ?>
                 
                 <?php if ( get_option('users_can_register') && !$current_user->ID ) : ?>
-                    <a href="javascript:;" class="button login-button open-login-dialog"><?php echo esc_html(__('Login','vt')); ?></a>
+                    <a href="javascript:;" class="button login-button open-login-dialog"><?= __('Login','vt') ?></a>
                 <?php endif ?>
             </div>
 
