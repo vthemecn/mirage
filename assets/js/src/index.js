@@ -24,11 +24,11 @@ single();
 import { darkModeInit } from './dark-mode';
 darkModeInit();
 
-import headerMobile from "./header-mobile";
-headerMobile();
+import header from "./header";
+header();
 
-import headerPc from "./header-pc";
-headerPc();
+// import headerPc from "./header-pc";
+// headerPc();
 
 import home from './home';
 home.homeInit();

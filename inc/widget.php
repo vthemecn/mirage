@@ -331,7 +331,7 @@ class TagsWidget extends WP_Widget {
             <div class="tag-list">
                 <?php foreach ($tags as $tag): ?>
                     <a href="<?php echo esc_url(get_tag_link($tag->term_id)); ?>" class="tag-item">
-                        <span>#</span><?php echo esc_html($tag->name); ?>
+                        <?php echo esc_html($tag->name); ?>
                     </a>
                 <?php endforeach; ?>
             </div>

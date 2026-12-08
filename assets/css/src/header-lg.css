@@ -1,0 +1,226 @@
+.mobile-search-modal { display: none; }
+
+
+@media screen and (max-width: 767px) {
+  body {
+    padding-top: 65px;
+  }
+}
+
+@media (min-width:768px) {
+  .header {
+    position: relative;
+  }
+
+  .header-container {
+    width: 1200px;
+    margin: 0 auto;
+    display: flex;
+  }
+
+  .header .header-nav {
+    box-shadow: none;
+    padding: 0;
+    width: auto;
+    flex-grow: 0;
+  }
+
+  .header .header-nav .logo {
+    font-size: 20px;
+  }
+
+  .header .vt-menu-widget {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    width: auto;
+    height: auto;
+    padding: 0;
+    flex-grow: 1;
+    overflow: unset;
+  }
+
+
+  /*****************************************************************************/
+
+
+  /**
+   * 菜单
+   */
+  .header .menu-ul {
+    display: flex;
+    width: auto;
+    height: 100%;
+    margin-right: auto;
+  }
+
+  .header .menu-ul li {
+    display: flex;
+    align-items: center;
+    width: auto;
+  }
+
+  .header .menu-ul > li { padding: 0 10px; }
+
+  .header .menu-ul li a {
+    font-size: 15px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    white-space: nowrap;
+    height: 40px;
+    line-height: 40px;
+    box-sizing: border-box;
+    font-weight: normal;
+  }
+
+  .header .menu-ul li .child-menu {
+    box-shadow: var(--vt-box-shadow);
+    position: absolute;
+    top: 65px;
+    left: 10px;
+  }
+
+  .header .menu-ul > li > a i.fa-solid {
+    width: 20px;
+  }
+
+  .header .menu-ul .child-menu {
+    background-color: var(--vt-bg-color-card);
+    box-shadow: var(--vt-box-shadow);
+    border-radius: var(--vt-border-radius);
+    position: absolute;
+    top: 60px;
+    left: 0;
+    display: none;
+    flex-direction: column;
+    min-width: 160px;
+    padding: 10px 10px;
+  }
+
+  .header .menu-ul .child-menu li a {
+    height: 40px;
+    width: 100%;
+  }
+
+  .header .menu-ul li.menu-item-has-children i {
+    position: relative;
+    top: 0;
+    font-size: 12px;
+  }
+
+
+  /*****************************************************************************/
+  
+
+  /**
+   * 登录按钮
+   */
+  .vt-menu-auth-action {
+    width: auto;
+    padding: 0;
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .vt-menu-auth-action .signin,
+  .vt-menu-auth-action .signup{
+    margin: 0 0 0 7px;
+    height: 32px;
+  }
+
+
+  /*****************************************************************************/
+
+
+  /**
+  * 登录后显示用户卡片
+  */
+  .menu-user-widget {
+    position: absolute;
+    padding: 0;
+    background-color: var(--vt-bg-color-card);
+    border-radius: var(--vt-border-radius);
+    box-shadow: var(--vt-box-shadow);
+    top: 65px;
+    right: 0;
+    width: 230px;
+    display: none;
+  }
+  .menu-user-widget[open] {
+    display: block;
+  }
+  .menu-user-widget .menu-user-header {
+    padding: 16px 16px 0 16px;
+    border-radius: 0;
+    border: none;
+  }
+  .menu-user-widget .menu-user-header .avatar {
+    width: 32px;
+    height: 32px;
+  }
+  .menu-user-widget .menu-user-header .meta {
+    font-size: 14px;
+    margin: 0 0 0 8px;
+  }
+  .menu-user-widget .menu-user-links {
+    margin: 0;
+    padding: 8px;
+  }
+  .menu-user-widget .menu-user-links a{
+    border: none;
+    padding: 0 8px;
+    margin-bottom: 2px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+
+  /*****************************************************************************/
+  
+
+  /**
+   * 
+   */
+  .lg-action-widget {
+    display: flex !important;
+    align-items: center;
+  }
+
+  .lg-action-button {
+    box-sizing: border-box;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--vt-border-radius);
+    /* border: 1px solid var(--vt-border-color); */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--vt-text-color);
+    font-size: 18px;
+    margin: 0 7px;
+    cursor: pointer;
+  }
+
+  .lg-action-avatar {
+    width: 32px;
+    height: 32px;
+    margin: 0 0 0 7px;
+    cursor: pointer;
+  }
+  .lg-action-avatar img {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 1px solid var(--vt-border-color);
+  }
+
+
+
+
+
+
+
+}

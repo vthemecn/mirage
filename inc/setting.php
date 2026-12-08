@@ -16,6 +16,10 @@ vt_footer_check();
 function vt_custom_js_and_css() {
     $version = wp_get_theme()->get('Version');
 
+    if ( defined( 'WP_DEBUG' ) && WP_DEBUG === true ) {
+        $version .= 't=' . time();
+    }
+
     wp_enqueue_style('mirage', THEME_URL . '/assets/css/style.css', array(), $version, 'all');
 
     wp_enqueue_style('fontawesome', THEME_URL . '/assets/lib/fontawesome/css/fontawesome.min.css', array(), $version, 'all');

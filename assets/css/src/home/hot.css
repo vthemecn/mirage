@@ -9,34 +9,34 @@
   border-radius: var(--vt-border-radius);
 }
 
-.hot-widget .header {
+.hot-widget .hot-widget-header {
   padding: 15px 15px 15px 15px;
   font-size: var(--vt-font-size-base);
   font-weight: bold;
   margin: 0 !important;
 }
 
-.hot-widget .header .title {
+.hot-widget .hot-widget-header .title {
   font-size: var(--vt-font-size-base);
   font-weight: bold;
 }
 
-.hot-widget .header a {
+.hot-widget .hot-widget-header a {
   font-weight: normal;
 }
 
-.hot-widget .body {
+.hot-widget .hot-widget-body {
   width: 100%;
   overflow: scroll;
   padding: 0 15px 15px 15px;
   box-sizing: border-box;
 }
 
-.hot-widget .body::-webkit-scrollbar {
+.hot-widget .hot-widget-body::-webkit-scrollbar {
   display: none;
 }
 
-.hot-widget .body .hot-list {
+.hot-widget .hot-widget-body .hot-list {
   margin-right: -15px;
   margin-top: 0px;
   display: flex;

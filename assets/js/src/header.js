@@ -1,0 +1,193 @@
+import dialogTools from './dialog';
+
+export default function () {
+  initMenuWidget();
+  initMenuDropdown()
+  initHeaderScrollBehavior();
+  initUserDropdown();
+  initSearchDialog();
+}
+
+/**
+ * 移动端下拉
+ */
+function initMenuWidget(){
+
+  // 显示移动菜单
+  var mobileTopMenuButton = document.querySelector('.top-nav-button.menu-button');
+  if (!mobileTopMenuButton) {
+    return;
+  }
+  // console.log('mobileMenuCloseButton', mobileMenuCloseButton);
+
+  mobileTopMenuButton.addEventListener('click', function () {
+    mobileTopMenuButton.classList.add('hidden');
+    var mobileDialog = document.querySelector('.vt-menu-widget');
+    mobileDialog.classList.add('show');
+    document.querySelector('body').classList.add('no-scroll');
+  });
+
+  // 隐藏移动菜单
+  var mobileMenuCloseButton = document.querySelector('.action-button.close');
+  if (!mobileMenuCloseButton) {
+    return;
+  }
+  // console.log('mobileMenuCloseButton ', mobileMenuCloseButton);
+  mobileMenuCloseButton.addEventListener('click', function () {
+    var mobileDialog = document.querySelector('.vt-menu-widget');
+    mobileDialog.classList.remove('show');
+    document.querySelector('body').classList.remove('no-scroll');
+  });
+
+  // 下拉菜单
+  // var items = document.querySelectorAll(".header .menu-item-has-children i");
+  // if(!items) return;
+  
+  // items.forEach(function(i){
+  //   i.addEventListener('click', function(e){
+  //     e.preventDefault();
+  //     e.stopPropagation();
+  //     if(i.parentNode.parentNode.querySelector('.child-menu')){
+  //       i.parentNode.parentNode.classList.toggle('active');
+  //     }
+  //   });
+  // });
+}
+
+
+/**
+ * 移动端向下滑动时隐藏header，向上滑动时显示header
+ * 特点：
+ * 1. requestAnimationFrame: scroll 把操作频率限制在屏幕刷新率内，避免掉帧，让动画更流畅
+ * 2. { passive: true } 不会阻止这个事件的默认行为（比如阻止滚动）”。这让浏览器能更早地处理滚动，显著提升移动端滚动的流畅度
+ * 3. ticking 标志位: 节流机制。它确保在上一帧动画执行完之前，不会重复请求下一帧，减少计算
+ */
+function initHeaderScrollBehavior() {
+  const header = document.querySelector('.header');
+  if (!header) return;
+
+  let lastScrollY = window.scrollY;
+  let ticking = false;
+
+  function updateHeader() {
+    const currentScrollY = window.scrollY;
+    
+    // 向下滑动且滚动距离超过50px时隐藏
+    if (currentScrollY > lastScrollY && currentScrollY > 50) {
+      header.classList.add('header-hidden');
+    } 
+    // 向上滑动时显示
+    else if (currentScrollY < lastScrollY) {
+      header.classList.remove('header-hidden');
+    }
+    
+    lastScrollY = currentScrollY;
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      window.requestAnimationFrame(updateHeader);
+      ticking = true;
+    }
+  }, { passive: true });
+}
+
+
+/**
+ * 头部子菜单展开收起
+ * 点击箭头切换，点击页面其他位置关闭，菜单互斥
+ */
+function initMenuDropdown(){
+  var items = document.querySelectorAll(".header .menu-item-has-children i");
+  if (!items.length) return;
+
+  items.forEach(function(i) {
+    i.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var currentItem = i.parentNode.parentNode;
+      if (currentItem.querySelector('.child-menu')) {
+        var allActiveItems = document.querySelectorAll(".header .menu-item-has-children.active");
+        allActiveItems.forEach(function(item) {
+          if (item !== currentItem) {
+            item.classList.remove('active');
+          }
+        });
+        currentItem.classList.toggle('active');
+      }
+    });
+  });
+
+  // 点击页面其它位置关闭
+  document.addEventListener('click', function(e) {
+    var activeItems = document.querySelectorAll(".header .menu-item-has-children.active");
+    activeItems.forEach(function(item) {
+      if (!item.contains(e.target)) {
+        item.classList.remove('active');
+      }
+    });
+  });
+}
+
+
+/**
+ * 用户头像下拉弹窗
+ * 触发按钮：.lg-action-avatar
+ * 弹窗容器：.menu-user-widget
+ */
+function initUserDropdown() {
+  const trigger = document.querySelector('.lg-action-avatar');
+  const dropdown = document.querySelector('.menu-user-widget');
+
+  if (!trigger || !dropdown) return;
+
+  function toggleDropdown() {
+    dropdown.toggleAttribute('open');
+  }
+  function closeDropdown() {
+    dropdown.removeAttribute('open');
+  }
+
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleDropdown();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!trigger.contains(e.target) && !dropdown.contains(e.target)) {
+      closeDropdown();
+    }
+  });
+}
+
+
+/**
+ * 初始化搜索弹窗
+ */
+function initSearchDialog() {
+  const dialog = document.getElementById('search-dialog');
+  if (!dialog) return;
+  
+
+  // 给 dialog 元素挂上 show/showModal/close 方法，并初始化关闭按钮
+  dialogTools.registerDialog(dialog);
+
+  const input = dialog.querySelector('input[name="s"]');
+
+  // 绑定所有搜索触发按钮
+  document.querySelectorAll('.search-button').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      dialog.showModal();
+      input && input.focus();
+    });
+  });
+
+  // 关闭时清空输入
+  dialog.querySelectorAll('.close').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (input) input.value = '';
+    });
+  });
+}

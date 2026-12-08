@@ -68,7 +68,7 @@ $like_counter = $res['num'];
             ?>
                 <?php foreach ($tags as $tag) : ?>
                     <a href="<?php echo esc_url(get_tag_link($tag->term_id)); ?>" class="vt-card-tag">
-                        <i class="fas fa-tags"></i>
+                        <i class="fas fa-tag"></i>
                         <?php echo esc_html($tag->name); ?>
                     </a>
                 <?php endforeach; ?>

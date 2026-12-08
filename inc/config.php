@@ -466,14 +466,14 @@ CSF::createSection( $prefix, array(
             'id'    => 'site_logo',
             'type'  => 'upload',
             'title' => __('Website Logo','vt'),
-            'default' => get_template_directory_uri() . '/assets/images/logo.png',
+            // 'default' => get_template_directory_uri() . '/assets/images/logo.png',
             'preview' => true
         ),
         array(
             'id'    => 'site_logo_darkness',
             'type'  => 'upload',
             'title' => __('Website Logo (Dark Mode)','vt'),
-            'default' => get_template_directory_uri() . '/assets/images/logo-darkness.png',
+            // 'default' => get_template_directory_uri() . '/assets/images/logo-darkness.png',
             'preview' => true
         ),
         array(
@@ -625,7 +625,7 @@ CSF::createSection( $prefix, array(
                 '4' => __('4','vt'),
                 '5' => __('5','vt')
             ),
-            'default'    => '3',
+            'default'    => '4',
             'inline' => true
         ),
         array(
@@ -914,6 +914,13 @@ CSF::createSection( $prefix, array(
             'default' => false,
             'desc'    => __('When enabled, users cannot register or reset passwords via wp-login.php.','vt')
         ),
+        array(
+            'id'      => 'require_username',
+            'type'    => 'switcher',
+            'title'   => __('Require Username','vt'),
+            'default' => false,
+        ),
+        
 
         // array(
         //     'id'      => 'turnstile',

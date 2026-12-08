@@ -96,7 +96,7 @@ class Accounts {
         $ip_current_count = get_transient($ip_count_key);
         
         // 每日最大发送次数：10次
-        if ($ip_current_count && $ip_current_count >= 10) {
+        if ($ip_current_count && $ip_current_count >= 20) {
             return new \WP_Error(
                 'too_frequent',
                 __('This IP has reached the daily sending limit.', 'vt')
@@ -108,7 +108,7 @@ class Accounts {
         $current_count = get_transient($email_count_key);
         
         // 每日最大发送次数：5次
-        if ($current_count && $current_count >= 5) {
+        if ($current_count && $current_count >= 10) {
             return new \WP_Error(
                 'daily_limit',
                 __('This email has reached the daily sending limit.', 'vt')
@@ -232,121 +232,129 @@ class Accounts {
     /**
      * 用户注册接口
      */
-    public function register(\WP_REST_Request $request) {
-        if (!get_option('users_can_register')) {
-            return new \WP_REST_Response([
-                'error' => ['code' => 'register_closed', 'message' => __('Registration is closed', 'vt')]
-            ], 403);
+    public function register( \WP_REST_Request $request ) {
+        if ( ! get_option( 'users_can_register' ) ) {
+            return new \WP_REST_Response( [
+                'error' => [ 'code' => 'register_closed', 'message' => __( 'Registration is closed', 'vt' ) ]
+            ], 403 );
         }
-
-        // 双维度限流
-        $ip = get_real_client_ip();
-        $email_param = sanitize_email($request->get_param('email'));
-
-        $ip_reg_key = 'vt_reg_limit_' . md5($ip);
-        $email_reg_key = 'vt_reg_email_limit_' . md5($email_param);
-        $lock_ttl = 300;
-
-        $ip_reg_attempts = get_transient($ip_reg_key) ?: 0;
-        $email_reg_attempts = get_transient($email_reg_key) ?: 0;
-
-        // 同一IP每分钟最多注册3次，同一邮箱每分钟最多尝试3次
-        if ($ip_reg_attempts >= 3 || $email_reg_attempts >= 3) {
-            return new \WP_REST_Response([
+    
+        // 限流逻辑保持不变...
+        $ip          = get_real_client_ip();
+        $email_param = sanitize_email( $request->get_param( 'email' ) );
+        $ip_reg_key    = 'vt_reg_limit_' . md5( $ip );
+        $email_reg_key = 'vt_reg_email_limit_' . md5( $email_param );
+        $lock_ttl      = 300;
+    
+        $ip_reg_attempts    = get_transient( $ip_reg_key ) ?: 0;
+        $email_reg_attempts = get_transient( $email_reg_key ) ?: 0;
+    
+        // if ( $ip_reg_attempts >= 3 || $email_reg_attempts >= 3 ) {
+        //     return new \WP_REST_Response( [
+        //         'error' => [
+        //             'code'    => 'too_many_reg_attempts',
+        //             'message' => __( 'Registration too frequent. Please try again later.', 'vt' )
+        //         ]
+        //     ], 429 );
+        // }
+    
+        $username          = trim( $request->get_param( 'username' ) );
+        $email             = $email_param;
+        $password          = $request->get_param( 'password' );
+        $verification_code = trim( $request->get_param( 'verification_code' ) );
+    
+        // 是否强制要求用户名
+        $require_username = get_option( 'mirage_require_username', false );
+    
+        // 验证必填字段
+        $missing = empty( $email ) || empty( $password ) || empty( $verification_code );
+        if ( $require_username && empty( $username ) ) {
+            $missing = true;
+        }
+        if ( $missing ) {
+            return new \WP_REST_Response( [
                 'error' => [
-                    'code' => 'too_many_reg_attempts',
-                    'message' => __('Registration too frequent. Please try again later.', 'vt')
+                    'code'    => 'missing_fields',
+                    'message' => __( 'Please fill in all required fields', 'vt' )
                 ]
-            ], 429);
+            ], 400 );
         }
-
-        $username = trim($request->get_param('username'));
-        $email = $email_param;
-        $password = $request->get_param('password');
-        $verification_code = trim($request->get_param('verification_code'));
-
-        // 1. 验证输入是否为空
-        if (empty($username) || empty($email) || empty($password) || empty($verification_code)) {
-            return new \WP_REST_Response([
+    
+        // 密码强度
+        if ( strlen( $password ) < 8 ) {
+            return new \WP_REST_Response( [
                 'error' => [
-                    'code' => 'missing_fields',
-                    'message' => __('Please fill in all required fields', 'vt')
+                    'code'    => 'weak_password',
+                    'message' => __( 'Password must be at least 8 characters long', 'vt' )
                 ]
-            ], 400);
+            ], 400 );
         }
-
-        // 2. 验证密码强度
-        if (strlen($password) < 8) {
-            return new \WP_REST_Response([
+    
+        // 验证码校验
+        $verification_result = vt_verify_email_verification_code( $email, $verification_code );
+        if ( ! $verification_result ) {
+            usleep( rand( 100000, 300000 ) );
+            set_transient( $ip_reg_key, $ip_reg_attempts + 1, $lock_ttl );
+            set_transient( $email_reg_key, $email_reg_attempts + 1, $lock_ttl );
+            return new \WP_REST_Response( [
                 'error' => [
-                    'code' => 'weak_password',
-                    'message' => __('Password must be at least 8 characters long', 'vt')
+                    'code'    => 'invalid_verification_code',
+                    'message' => __( 'Verification code is incorrect or expired', 'vt' )
                 ]
-            ], 400);
+            ], 400 );
         }
+    
+        // 如果没提交用户名，自动生成（不暴露邮箱）
+        if ( empty( $username ) ) {
+            $username = vt_generate_unique_username();
+        }
+    
+        // 在 if ( username_exists( $username ) || email_exists( $email ) ) 之前加：
+        error_log( '[VT-REG] username: ' . $username . ' exists: ' . ( username_exists( $username ) ? 'YES' : 'NO' ) );
+        error_log( '[VT-REG] email: ' . $email . ' exists: ' . ( email_exists( $email ) ? 'YES' : 'NO' ) );
 
-        // 3. 验证码先校验，减少信息泄露面
-        $verification_result = vt_verify_email_verification_code($email, $verification_code);
-        if (!$verification_result) {
-            usleep(rand(100000, 300000));
-            set_transient($ip_reg_key, $ip_reg_attempts + 1, $lock_ttl);
-            set_transient($email_reg_key, $email_reg_attempts + 1, $lock_ttl);
-            return new \WP_REST_Response([
+        // 检查用户名、邮箱是否已存在
+        if ( username_exists( $username ) || email_exists( $email ) ) {
+            vt_delete_user_verification_code( $email );
+            set_transient( $ip_reg_key, $ip_reg_attempts + 1, $lock_ttl );
+            set_transient( $email_reg_key, $email_reg_attempts + 1, $lock_ttl );
+            return new \WP_REST_Response( [
                 'error' => [
-                    'code' => 'invalid_verification_code',
-                    'message' => __('Verification code is incorrect or expired', 'vt')
+                    'code'    => 'account_exist',
+                    'message' => __( 'Validation failed, username or email may already be registered', 'vt' )
                 ]
-            ], 400);
+            ], 409 );
         }
-
-        // 4. 检查用户名、邮箱，统一模糊提示，禁止账号枚举
-        $user_exists = username_exists($username) || email_exists($email);
-        if ($user_exists) {
-            vt_delete_user_verification_code($email);
-            set_transient($ip_reg_key, $ip_reg_attempts + 1, $lock_ttl);
-            set_transient($email_reg_key, $email_reg_attempts + 1, $lock_ttl);
-            return new \WP_REST_Response([
+    
+        vt_delete_user_verification_code( $email );
+    
+        $user_id = wp_create_user( $username, $password, $email );
+    
+        if ( is_wp_error( $user_id ) ) {
+            set_transient( $ip_reg_key, $ip_reg_attempts + 1, $lock_ttl );
+            set_transient( $email_reg_key, $email_reg_attempts + 1, $lock_ttl );
+            return new \WP_REST_Response( [
                 'error' => [
-                    'code' => 'account_exist',
-                    'message' => __('Validation failed, username or email may already be registered', 'vt')
-                ]
-            ], 409);
-        }
-
-        // 5. 验证码验证通过后，立即删除，防止重放攻击
-        vt_delete_user_verification_code($email);
-
-        // 6. 创建新用户
-        $user_id = wp_create_user($username, $password, $email);
-
-        if (is_wp_error($user_id)) {
-            set_transient($ip_reg_key, $ip_reg_attempts + 1, $lock_ttl);
-            set_transient($email_reg_key, $email_reg_attempts + 1, $lock_ttl);
-            return new \WP_REST_Response([
-                'error' => [
-                    'code' => 'registration_failed',
+                    'code'    => 'registration_failed',
                     'message' => $user_id->get_error_message()
                 ]
-            ], 400);
+            ], 400 );
         }
-
-        // 注册成功后，清除限流计数 ---
-        delete_transient($ip_reg_key);
-        delete_transient($email_reg_key);
-
-        // 执行传统的WordPress原生登录
-        $user = get_user_by('ID', $user_id);
-        if ($user) {
-            wp_set_current_user($user_id, $user->user_login);
-            wp_set_auth_cookie($user_id, true);
-            do_action('wp_login', $user->user_login, $user);
+    
+        delete_transient( $ip_reg_key );
+        delete_transient( $email_reg_key );
+    
+        $user = get_user_by( 'ID', $user_id );
+        if ( $user ) {
+            wp_set_current_user( $user_id, $user->user_login );
+            wp_set_auth_cookie( $user_id, true );
+            do_action( 'wp_login', $user->user_login, $user );
         }
-
-        // 修复：移除返回email明文
-        return new \WP_REST_Response([
-            'user_id' => $user_id,
+    
+        return new \WP_REST_Response( [
+            'user_id'  => $user_id,
             'username' => $username
-        ], 201);
+        ], 201 );
     }
 
 

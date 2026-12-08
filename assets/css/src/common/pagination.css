@@ -2,8 +2,8 @@
  * Captain 专用分页样式
  */
 
-.vt-captain-pagination{
-    padding: 20px 0;
+.vt-captain-pagination {
+	padding: 20px 0;
 }
 
 /* 容器：去除默认列表样式 */
@@ -13,8 +13,10 @@
 	margin: 0;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px;
 	justify-content: center;
+	/* 抵消子项 margin，避免整体偏移 */
+	margin-left: -6px;
+	margin-right: -6px;
 }
 
 /* 所有分页项（链接和当前页） */
@@ -26,30 +28,36 @@
 	min-width: 33px;
 	height: 33px;
 	padding: 0 8px;
+	margin: 6px;
 	font-size: 14px;
 	font-weight: normal;
-	color: var(--vt-color-primary);
+	color: var(--vt-text-color);
 	text-decoration: none;
 	background: var(--vt-bg-color-card);
-	border: 1px solid var(--vt-border-color);
+	border: none;
 	border-radius: var(--vt-border-radius);
 	transition: all 0.2s ease;
 	box-sizing: border-box;
+	box-shadow: var(--vt-box-shadow);
 }
 
 /* 当前页（高亮） */
 .vt-captain-pagination .page-numbers .current {
-	color: var(--vt-text-color-inverse);
-	background: var(--vt-color-primary);
-	border-color: var(--vt-color-primary);
+	color: #fff;
+	background: var(--vt-color-default);
+	border-color: var(--vt-color-default);
 	cursor: default;
+}
+.dark-mode .vt-captain-pagination .page-numbers .current {
+	/* color: #; */
+	background: var(--vt-bg-color-grey);
 }
 
 /* 悬停效果（仅链接） */
 .vt-captain-pagination .page-numbers a:hover {
 	color: var(--vt-text-color-inverse);
-	background: var(--vt-color-primary);
-	border-color: var --vt-color-primary;
+	background: var(--vt-color-default);
+	border-color: var(--vt-color-default);
 }
 
 /* 上一页 / 下一页 文字按钮 */
@@ -70,12 +78,13 @@
 
 /* 响应式：小屏缩小字体 */
 @media (max-width: 768px) {
+
 	.vt-captain-pagination .page-numbers a,
 	.vt-captain-pagination .page-numbers span {
 		min-width: 32px;
 		height: 32px;
 		font-size: var(--vt-font-size-sm);
 		padding: 0 6px;
+		margin: 5px;
 	}
 }
-

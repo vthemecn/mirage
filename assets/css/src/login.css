@@ -1,3 +1,7 @@
+.vt-dialog.login-register-dialog {
+  z-index: 999;
+}
+
 .vt-dialog.login-register-dialog .dialog-header {
   height: 0;
 }
@@ -14,7 +18,9 @@
   max-height: 50px;
   object-fit: cover;
 }
-.auth-logo img[darkness]{ display: none; }
+.auth-logo img[darkness]{
+  display: none;
+}
 
 
 .auth-tabs {
@@ -34,12 +40,12 @@
 }
 .login-more a {
   font-size: 14px;
-  color: var(--vt-color-primary);
+  color: var(--vt-color-default);
 }
 .login-privacy {
   font-size: 12px;
   color: var(--vt-text-color-grey);
-  padding: 20px 0 25px 0;
+  padding: 20px 0 15px 0;
   text-align: center;
 }
 .login-privacy a{
@@ -59,13 +65,11 @@
   display: flex;
   flex-direction: column;
 }
-
 .login-form-group label {
   margin-bottom: 5px;
   font-size: 14px;
   color: var(--vt-text-color-grey);
 }
-
 .login-form-group input {
   padding: 10px;
   border: 1px solid var(--vt-border-color);
@@ -75,13 +79,14 @@
   font-size: 14px;
   transition: border-color 0.3s ease;
 }
-
-.login-form-group input:focus {
-  outline: none;
-  border-color: var(--vt-color-primary);
-  box-shadow: 0 0 0 2px rgba(13, 110, 253, .25);
+.login-form-group .btn {
+  margin: 3px 0 0 0;
 }
 
+
+/**
+ * 验证码
+ */
 .verification-input-group {
   display: flex;
   width: 100%;
@@ -93,49 +98,53 @@
   width: 120px;
 }
 
+.verification-input-group .btn {
+  margin: 0;
+}
+
 .verification-input-group button#send-verification-code {
   flex-shrink: 0;
   flex-grow: 1;
-  width: 130px;
-  height: auto;
-  padding: 10px 15px;
-  font-size: 13px;
-  box-sizing: border-box;
   background-color: transparent;
-  color: var(--vt-color-primary) !important;
-  border: 1px solid var(--vt-color-primary);
-  border: 1px solid var(--vt-color-primary);
+  color: var(--vt-color-default) !important;
+  border: 1px solid var(--vt-color-default);
 }
 
-.field-button {
-  display: flex;
-  justify-content: center;
-  margin: 20px 0;
+
+/* 密码重置表单样式 */
+#forgot-form-step2 {
+  margin-top: 15px;
 }
 
-.login-register-dialog .btn {
-  color: #fff !important;
-  padding: 3px 20px !important;
-  box-sizing: border-box;
-  width: 100%;
-  height: auto;
-  font-size: 15px;
-  border: 1px solid var(--vt-color-primary);
-}
-.dark-mode .login-register-dialog .btn { color: #fff; }
-
-.btn.primary { background-color: var(--vt-color-primary); }
-.btn.primary:hover { opacity: 0.9; }
-
-.login-register-dialog .dialog-widget {
-  max-width: 330px;
-  width: 100%;
-  min-width: 300px;
+#forgot-back {
+  text-align: center;
+  margin-top: 15px;
 }
 
-.login-register-dialog .dialog-body {
-  padding: 0px 0px;
+#forgot-back a {
+  color: var(--vt-color-default);
+  text-decoration: none;
+  font-size: 14px;
 }
+
+#forgot-back a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .login-register-dialog .dialog-widget {
+    width: calc(100% - 40px);
+    max-width: calc(100% - 40px);
+  }
+  
+  .login-form-group input {
+    font-size: 16px; /* Prevents zoom on iOS devices */
+  }
+
+}
+
+
+/*****************************************************************************/
 
 
 /* 头像上传功能样式 */
@@ -180,38 +189,4 @@
 .avatar-upload-container:hover .avatar-upload-overlay {
   display: flex;
 }
-
-
-/* 密码重置表单样式 */
-#forgot-form-step2 {
-  margin-top: 15px;
-}
-
-#forgot-back {
-  text-align: center;
-  margin-top: 15px;
-}
-
-#forgot-back a {
-  color: var(--vt-color-primary);
-  text-decoration: none;
-  font-size: 14px;
-}
-
-#forgot-back a:hover {
-  text-decoration: underline;
-}
-
-@media (max-width: 768px) {
-  .login-register-dialog .dialog-widget {
-    width: calc(100% - 40px);
-    max-width: calc(100% - 40px);
-  }
-  
-  .login-form-group input {
-    font-size: 16px; /* Prevents zoom on iOS devices */
-  }
-
-}
-
 

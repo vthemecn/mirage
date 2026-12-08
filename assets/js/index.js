@@ -1148,73 +1148,18 @@
     });
   }
 
-  var counter = 0;
-
-  function open(userOption) {
-    var option = { title: ' ', duration: 3 };
-    option = Object.assign(option, userOption);
-
-    var id = "id" + counter;
-    var htmlString = `<div class="toast-box" id="${id}">${option.title}</div>`;
-    document.body.insertAdjacentHTML('beforeend', htmlString);
-    counter++;
-    setTimeout(function () {
-      document.body.removeChild(document.querySelector('#' + id));
-    }, option.duration * 1000);
+  function header () {
+    initMenuWidget();
+    initMenuDropdown();
+    initHeaderScrollBehavior();
+    initUserDropdown();
+    initSearchDialog();
   }
-
-  var toast = { open };
-
-  function headerMobile () {
-    mobileMenu();
-    mobileSearch();
-    initHeaderScrollBehavior$1();
-  }
-
-
-  /**
-   * 移动端向下滑动时隐藏header，向上滑动时显示header
-   * 特点：
-   * 1. requestAnimationFrame: scroll 把操作频率限制在屏幕刷新率内，避免掉帧，让动画更流畅
-   * 2. { passive: true } 不会阻止这个事件的默认行为（比如阻止滚动）”。这让浏览器能更早地处理滚动，显著提升移动端滚动的流畅度
-   * 3. ticking 标志位: 节流机制。它确保在上一帧动画执行完之前，不会重复请求下一帧，减少计算
-   */
-  function initHeaderScrollBehavior$1() {
-    const header = document.querySelector('.header.mobile');
-    if (!header) return;
-
-    let lastScrollY = window.scrollY;
-    let ticking = false;
-
-    function updateHeader() {
-      const currentScrollY = window.scrollY;
-      
-      // 向下滑动且滚动距离超过50px时隐藏
-      if (currentScrollY > lastScrollY && currentScrollY > 50) {
-        header.classList.add('header-hidden');
-      } 
-      // 向上滑动时显示
-      else if (currentScrollY < lastScrollY) {
-        header.classList.remove('header-hidden');
-      }
-      
-      lastScrollY = currentScrollY;
-      ticking = false;
-    }
-
-    window.addEventListener('scroll', function() {
-      if (!ticking) {
-        window.requestAnimationFrame(updateHeader);
-        ticking = true;
-      }
-    }, { passive: true });
-  }
-
 
   /**
    * 移动端下拉
    */
-  function mobileMenu(){
+  function initMenuWidget(){
 
     // 显示移动菜单
     var mobileTopMenuButton = document.querySelector('.top-nav-button.menu-button');
@@ -1225,7 +1170,7 @@
 
     mobileTopMenuButton.addEventListener('click', function () {
       mobileTopMenuButton.classList.add('hidden');
-      var mobileDialog = document.querySelector('.mobile-menu-modal');
+      var mobileDialog = document.querySelector('.vt-menu-widget');
       mobileDialog.classList.add('show');
       document.querySelector('body').classList.add('no-scroll');
     });
@@ -1237,135 +1182,36 @@
     }
     // console.log('mobileMenuCloseButton ', mobileMenuCloseButton);
     mobileMenuCloseButton.addEventListener('click', function () {
-      var mobileDialog = document.querySelector('.mobile-menu-modal');
+      var mobileDialog = document.querySelector('.vt-menu-widget');
       mobileDialog.classList.remove('show');
       document.querySelector('body').classList.remove('no-scroll');
     });
 
     // 下拉菜单
-    var items = document.querySelectorAll(".header.mobile .menu-item-has-children i");
-    if(!items) return;
+    // var items = document.querySelectorAll(".header .menu-item-has-children i");
+    // if(!items) return;
     
-    items.forEach(function(i){
-      i.addEventListener('click', function(e){
-        e.preventDefault();
-        e.stopPropagation();
-        if(i.parentNode.parentNode.querySelector('.child-menu')){
-          i.parentNode.parentNode.classList.toggle('active');
-        }
-      });
-    });
-  }
-
-
-
-  /*
-  function mobileMenu() {
-    // 显示移动菜单
-    var mobileTopMenuButton = document.querySelector('.top-nav-button.menu-button');
-    if (!mobileTopMenuButton) {
-      return;
-    }
-    mobileTopMenuButton.addEventListener('click', function () {
-      mobileTopMenuButton.classList.add('hidden');
-      var mobileDialog = document.querySelector('.mobile-menu-layout');
-      mobileDialog.classList.add('show');
-      document.querySelector('body').classList.add('no-scroll');
-    });
-    // 隐藏移动菜单
-    var mobileMenuLayoutCloseButton = document.querySelector('.mobile-menu-layout-close-button');
-    if (!mobileMenuLayoutCloseButton) {
-      return;
-    }
-    mobileMenuLayoutCloseButton.addEventListener('click', function () {
-      mobileTopMenuButton.classList.remove('hidden');
-      var mobileDialog = document.querySelector('.mobile-menu-layout');
-      mobileDialog.classList.remove('show');
-      document.querySelector('body').classList.remove('no-scroll');
-    });
-    // 移动菜单的子菜单
-    var menuItmes = document.querySelectorAll('.nav-list .menu-item-has-children>a');
-    if (menuItmes) {
-      menuItmes.forEach(function (item, key) {
-        item.addEventListener('click', function (e) {
-          item.parentNode.classList.toggle('show');
-          e.preventDefault();
-        });
-      });
-    }
-  }
-  */
-
-  /**
-   * 移动端搜索
-   */
-  function mobileSearch() {
-    var mobileTopSearchButton = document.querySelector('.top-nav-button.search-button');
-    if (!mobileTopSearchButton) return;
-
-    // 显示移动搜索框
-    mobileTopSearchButton.addEventListener('click', function () {
-      document.querySelector('#search-modal-dialog').classList.add('show');
-      document.querySelector('body').classList.add('no-scroll');
-    });
-
-    // 初始化移动搜索框
-    var searchForm = document.querySelector(".mobile-search-modal form");
-    var searchInput = document.querySelector(".mobile-search-modal input[name='keyword']");
-    if (searchForm) {
-      searchForm.onkeydown = function (event) {
-        if (event.keyCode == 13 && searchInput.value == '') {
-          toast.open({ title: "请输入关键词" });
-          return false;
-        }
-      };
-    }
-
-    searchForm.onsubmit = function () {
-      if (searchInput.value == "") {
-        toast.open({ title: "请输入关键词" });
-        return false;
-      }
-    };
-
-    let closeButton = document.querySelector('#search-modal-dialog .modal-close-button');
-    if (!closeButton) { return; }
-    closeButton.addEventListener('click', function () {
-      this.parentNode.parentNode.classList.toggle('show');
-      document.querySelector('body').classList.remove('no-scroll');
-    });
-
-    // searchForm.addEventListener("submit", function () {
-    //   // if (searchInput.value == "") {
-    //   //   toast.open({ title: "请输入关键词" });
-    //   //   return false;
-    //   // } else {
-    //   //   searchForm.submit();
-    //   // }
-    //   console.log(1);
-    //   return false;
+    // items.forEach(function(i){
+    //   i.addEventListener('click', function(e){
+    //     e.preventDefault();
+    //     e.stopPropagation();
+    //     if(i.parentNode.parentNode.querySelector('.child-menu')){
+    //       i.parentNode.parentNode.classList.toggle('active');
+    //     }
+    //   });
     // });
-
-  }
-
-  function headerPc () {
-    pcSearch();
-    nav();
-    avatarShow();
-    initHeaderScrollBehavior();
   }
 
 
   /**
-   * PC端向下滑动时隐藏header，向上滑动时显示header
-   * 参考移动端实现，保持跨平台交互一致性
-   * 仅在body有sticky-header属性时启用
+   * 移动端向下滑动时隐藏header，向上滑动时显示header
+   * 特点：
+   * 1. requestAnimationFrame: scroll 把操作频率限制在屏幕刷新率内，避免掉帧，让动画更流畅
+   * 2. { passive: true } 不会阻止这个事件的默认行为（比如阻止滚动）”。这让浏览器能更早地处理滚动，显著提升移动端滚动的流畅度
+   * 3. ticking 标志位: 节流机制。它确保在上一帧动画执行完之前，不会重复请求下一帧，减少计算
    */
   function initHeaderScrollBehavior() {
-    // 只在sticky-header模式下启用
-    if (!document.body.hasAttribute('sticky-header')) return;
-    
-    const header = document.querySelector('.header.pc');
+    const header = document.querySelector('.header');
     if (!header) return;
 
     let lastScrollY = window.scrollY;
@@ -1395,90 +1241,103 @@
     }, { passive: true });
   }
 
-  /* PC 端搜索 */
-  function pcSearch() {
-    var searchToggleButton = document.querySelector('.header.pc .search-toggle-button');
-    if(searchToggleButton){
-      searchToggleButton.addEventListener('click', function(e){
-        this.classList.toggle('active');
-        if(this.classList.contains('active')){
-          document.querySelector('.header.pc .search-widget').classList.add('show');
-          var input = document.querySelector('.header.pc .search-widget .keyword');
-          var text = input.value;
-          input.value = '';
-          input.focus();
-          input.value = text;
-        }else {
-          document.querySelector('.header.pc .search-widget').classList.remove('show');
-        }
-      });
-    }
-    
-    var closeSearchButton = document.querySelector('.header.pc .close-widget a');
-    if(closeSearchButton ){
-      closeSearchButton.addEventListener('click', ()=>{
-        document.querySelector('.header.pc .search-widget').classList.remove('show');
-        searchToggleButton.classList.remove('active');
-      });
-    }
 
-    var searchButton = document.querySelector(".header.pc .search .button");
-    if (searchButton) {
-      searchButton.addEventListener("click", function (e) {
+  /**
+   * 头部子菜单展开收起
+   * 点击箭头切换，点击页面其他位置关闭，菜单互斥
+   */
+  function initMenuDropdown(){
+    var items = document.querySelectorAll(".header .menu-item-has-children i");
+    if (!items.length) return;
+
+    items.forEach(function(i) {
+      i.addEventListener('click', function(e) {
         e.preventDefault();
-        if (!document.querySelector(".keyword").value) {
-          toast.open({ title: "请输入关键词" });
-          return false;
-        } else {
-          document.querySelector(".search").submit();
+        e.stopPropagation();
+        var currentItem = i.parentNode.parentNode;
+        if (currentItem.querySelector('.child-menu')) {
+          var allActiveItems = document.querySelectorAll(".header .menu-item-has-children.active");
+          allActiveItems.forEach(function(item) {
+            if (item !== currentItem) {
+              item.classList.remove('active');
+            }
+          });
+          currentItem.classList.toggle('active');
         }
       });
-    }
-  }
+    });
 
-  /* 导航 */
-  function nav(){
-    var items = document.querySelectorAll(".header.pc .menu-item-has-children");
-    if(!items) return;
-    
-    items.forEach(function(i){
-      i.addEventListener('mouseenter', function(e){
-        if(i.querySelector('.child-menu')){
-            i.classList.add('active');
-        }
-      });
-      
-      i.addEventListener('mouseleave', function(e){
-        if(i.querySelector('.child-menu')){
-            i.classList.remove('active');
+    // 点击页面其它位置关闭
+    document.addEventListener('click', function(e) {
+      var activeItems = document.querySelectorAll(".header .menu-item-has-children.active");
+      activeItems.forEach(function(item) {
+        if (!item.contains(e.target)) {
+          item.classList.remove('active');
         }
       });
     });
   }
 
 
-  function avatarShow(){
-    var btn = document.querySelector('.header-top-avatar');
-    var widget = document.querySelector('.user-widget');
-    var timer = null;
+  /**
+   * 用户头像下拉弹窗
+   * 触发按钮：.lg-action-avatar
+   * 弹窗容器：.menu-user-widget
+   */
+  function initUserDropdown() {
+    const trigger = document.querySelector('.lg-action-avatar');
+    const dropdown = document.querySelector('.menu-user-widget');
+
+    if (!trigger || !dropdown) return;
+
+    function toggleDropdown() {
+      dropdown.toggleAttribute('open');
+    }
+    function closeDropdown() {
+      dropdown.removeAttribute('open');
+    }
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleDropdown();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!trigger.contains(e.target) && !dropdown.contains(e.target)) {
+        closeDropdown();
+      }
+    });
+  }
+
+
+  /**
+   * 初始化搜索弹窗
+   */
+  function initSearchDialog() {
+    const dialog = document.getElementById('search-dialog');
+    if (!dialog) return;
     
-    if(!btn || !widget) return;
-    
-    var show = function(){
-      clearTimeout(timer);
-      widget.classList.add('show');
-    };
-    
-    var hide = function(){
-      timer = setTimeout(function(){
-        widget.classList.remove('show');
-      }, 200);
-    };
-    
-    btn.onmouseenter = show;
-    btn.onmouseleave = hide;
-    widget.onmouseenter = show;
-    widget.onmouseleave = hide;
+
+    // 给 dialog 元素挂上 show/showModal/close 方法，并初始化关闭按钮
+    dialogTools.registerDialog(dialog);
+
+    const input = dialog.querySelector('input[name="s"]');
+
+    // 绑定所有搜索触发按钮
+    document.querySelectorAll('.search-button').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        dialog.showModal();
+        input && input.focus();
+      });
+    });
+
+    // 关闭时清空输入
+    dialog.querySelectorAll('.close').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (input) input.value = '';
+      });
+    });
   }
 
   function homeInit() {
@@ -1575,39 +1434,20 @@
     if(!dialogElement) return;
 
     // console.log('dialogElement', dialogElement);
-    
+
     // 注册对话框功能
     dialogTools.registerDialog(dialogElement);
-    
-    // 打开登录对话框
-    const loginBtns = document.querySelectorAll('.open-login-dialog');
-    if(loginBtns.length > 0) {
-      loginBtns.forEach(function(loginBtn) {
-        loginBtn.addEventListener('click', function(e) {
-          e.preventDefault();
-          dialogElement.showModal();
-        });
-      });
-    }
-    
-    const tabBtns = document.querySelectorAll('a.tab-nav');
-    tabBtns.forEach(btn => {
-      btn.addEventListener('click', function() {
-        // 移除所有活动状态
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-           
-        // 添加当前活动状态
-        document.getElementById(`tab-${this.dataset.tab}`).classList.add('active');
 
-        // 如果切换到找回密码标签，重置为第一步
-        if(this.dataset.tab === 'forgot') {
-          showForgotStep1();
-        }
-      });
-    });
+    // 绑定「打开对话框」入口按钮（登录 / 注册 / 找回密码）
+    bindOpenButtons(dialogElement);
 
+    // 绑定对话框内的 Tab 切换
+    bindTabNav();
 
-    // Tab切换功能
+    // 绑定各表单提交
+    bindForms();
+
+    // Tab切换功能（旧版逻辑，保留备用）
     /*
     const tabBtns = document.querySelectorAll('.tab-btn');
     tabBtns.forEach(btn => {
@@ -1615,14 +1455,14 @@
         // 移除所有活动状态
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        
+
         // 添加当前活动状态
         this.classList.add('active');
         document.getElementById(`tab-${this.dataset.tab}`).classList.add('active');
-        
+
         // 更新标题
         document.querySelector('.dialog-header .title').textContent = this.textContent;
-        
+
         // 如果切换到找回密码标签，重置为第一步
         if(this.dataset.tab === 'forgot') {
           showForgotStep1();
@@ -1630,31 +1470,99 @@
       });
     });
     */
-    
+  }
+
+  // ============ 打开对话框（按入口拆分为三个独立方法） ============
+
+  // 打开对话框并定位到「登录」标签
+  function openLoginDialog(dialogElement) {
+    switchTab('login');
+    dialogElement.showModal();
+  }
+
+  // 打开对话框并定位到「注册」标签
+  function openRegisterDialog(dialogElement) {
+    switchTab('register');
+    dialogElement.showModal();
+  }
+
+  // 打开对话框并定位到「找回密码」标签（重置回第一步）
+  function openForgotDialog(dialogElement) {
+    showForgotStep1();
+    switchTab('forgot');
+    dialogElement.showModal();
+  }
+
+  // 切换对话框内标签面板的 active 状态（不依赖事件对象，供按钮和 Tab 导航复用）
+  // 依赖存在 #tab-login / #tab-register / #tab-forgot 三个面板，与你现有结构一致
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById(`tab-${tabName}`).classList.add('active');
+  }
+
+  // 绑定所有「打开对话框」的按钮，按 data-tab 分派到对应方法
+  // —— 若你的 HTML 里登录/注册按钮本就是不同 class，把这段选择器换成你现有标识即可，无需改 HTML ——
+  function bindOpenButtons(dialogElement) {
+    const openBtns = document.querySelectorAll('.open-login-dialog');
+    if (openBtns.length === 0) return;
+
+    openBtns.forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        const tab = btn.dataset.tab;
+        if (tab === 'signup') {
+          openRegisterDialog(dialogElement);
+        } else if (tab === 'forgot') {
+          openForgotDialog(dialogElement);
+        } else {
+          // 无 data-tab 时默认打开登录，兼容原来只有一个入口按钮的情况
+          openLoginDialog(dialogElement);
+        }
+      });
+    });
+  }
+
+  // 绑定对话框内的 Tab 导航
+  function bindTabNav() {
+    const tabBtns = document.querySelectorAll('a.tab-nav');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        switchTab(this.dataset.tab);
+
+        // 如果切换到找回密码标签，重置为第一步
+        if (this.dataset.tab === 'forgot') {
+          showForgotStep1();
+        }
+      });
+    });
+  }
+
+  // 绑定各表单提交
+  function bindForms() {
     // 登录表单提交
     const loginForm = document.getElementById('login-form');
     if(loginForm) {
       loginForm.addEventListener('submit', handleLoginFormSubmit);
     }
-    
+
     // 注册表单提交
     const registerForm = document.getElementById('register-form');
     if(registerForm) {
       registerForm.addEventListener('submit', handleRegisterFormSubmit);
     }
-    
+
     // 添加发送验证码功能
     const sendVerificationBtn = document.getElementById('send-verification-code');
     if(sendVerificationBtn) {
       sendVerificationBtn.addEventListener('click', handleSendVerificationCode);
     }
-    
+
     // 找回密码第一步表单提交
     const forgotFormStep1 = document.getElementById('forgot-form-step1');
     if(forgotFormStep1) {
       forgotFormStep1.addEventListener('submit', handleForgotStep1Submit);
     }
-    
+
     // 找回密码第二步表单提交
     const forgotFormStep2 = document.getElementById('forgot-form-step2');
     if(forgotFormStep2) {
@@ -1689,7 +1597,7 @@
         'Content-Type': 'application/json',
       },
     };
-    
+
     const mergedOptions = {
       ...defaultOptions,
       ...options,
@@ -1702,7 +1610,7 @@
     try {
       const response = await fetch(url, mergedOptions);
       const result = await response.json();
-      
+
       // 按照RESTful规范：通过HTTP状态码判断成功/失败
       if (response.ok) {
         // 2xx 状态码表示成功，直接返回资源数据
@@ -1732,20 +1640,20 @@
   async function handleSendVerificationCode() {
     const emailInput = document.getElementById('register-email');
     const email = emailInput.value;
-    
+
     // 验证邮箱格式
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email || !emailRegex.test(email)) {
       showNotification(__$1('Please enter a valid email address'), 'error');
       return;
     }
-    
+
     // 更改按钮状态
     const btn = this;
     btn.disabled = true;
     const originalText = btn.textContent;
     btn.textContent = __$1('Sending...');
-    
+
     try {
       const result = await apiRequest('/accounts/send-verification-code', {
         method: 'POST',
@@ -1754,10 +1662,10 @@
             'X-WP-Nonce': ajax_object.wp_rest_nonce
         }
       });
-      
+
       if(result.success) {
         showNotification(__$1('Verification code has been sent, please check your email'), 'success');
-        
+
         // 启动倒计时
         startCountdown(btn, originalText, 60);
       } else {
@@ -1779,7 +1687,7 @@
       button.textContent = originalText;
       return;
     }
-    
+
     button.textContent = __$1('Retry in %d seconds').replace('%d', seconds);
     setTimeout(() => {
       startCountdown(button, originalText, seconds - 1);
@@ -1792,19 +1700,19 @@
     const formData = new FormData(this);
     const username = formData.get('username');
     const password = formData.get('password');
-    
+
     // 简单验证
     if (!username || !password) {
       showNotification(__$1('Please fill in all required fields'), 'error');
       return;
     }
-    
+
     // 显示加载状态
     const submitBtn = this.querySelector('button[type="submit"]');
     const originalText = submitBtn.textContent;
     submitBtn.textContent = __$1('Logging in...');
     submitBtn.disabled = true;
-    
+
     try {
       const result = await apiRequest('/accounts/login', {
         method: 'POST',
@@ -1816,7 +1724,7 @@
           'X-WP-Nonce': ajax_object.wp_rest_nonce
         }
       });
-      
+
       if(result.success) {
         showNotification(__$1('Login successful, redirecting...'), 'success');
         // 登录成功，刷新页面
@@ -1838,15 +1746,15 @@
 
   async function handleRegisterFormSubmit(e) {
     e.preventDefault();
-    
+
     const formData = new FormData(this);
     const username = formData.get('username');
     const email = formData.get('email');
     const password = formData.get('password');
     const verificationCode = formData.get('verification_code');
-    
-    // 验证
-    if (!username || !email || !password || !verificationCode) {
+
+    // 验证 !username || !email || !password || !verificationCode
+    if (!email || !password || !verificationCode) {
       showNotification(__$1('Please fill in all required fields'), 'error');
       return;
     }
@@ -1855,20 +1763,20 @@
       showNotification(__$1('Password must be at least 6 characters long'), 'error');
       return;
     }
-    
+
     // 验证邮箱格式
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       showNotification(__$1('Please enter a valid email address'), 'error');
       return;
     }
-    
+
     // 显示加载状态
     const submitBtn = this.querySelector('button[type="submit"]');
     const originalText = submitBtn.textContent;
     submitBtn.textContent = __$1('Registering...');
     submitBtn.disabled = true;
-    
+
     try {
       const result = await apiRequest('/accounts/register', {
         method: 'POST',
@@ -1882,7 +1790,7 @@
           'X-WP-Nonce': ajax_object.wp_rest_nonce
         }
       });
-      
+
       if(result.success) {
         showNotification(__$1('Registration successful, logging in automatically...'), 'success');
         // 注册成功，刷新页面以反映登录状态
@@ -1904,28 +1812,28 @@
 
   async function handleForgotStep1Submit(e) {
     e.preventDefault();
-    
+
     const formData = new FormData(this);
     const email = formData.get('email');
-    
+
     if (!email) {
       showNotification(__$1('Please enter your email address'), 'error');
       return;
     }
-    
+
     // 验证邮箱格式
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       showNotification(__$1('Please enter a valid email address'), 'error');
       return;
     }
-    
+
     // 显示加载状态
     const submitBtn = this.querySelector('button[type="submit"]');
     const originalText = submitBtn.textContent;
     submitBtn.textContent = __$1('Sending...');
     submitBtn.disabled = true;
-    
+
     try {
       const result = await apiRequest('/accounts/forgot-password', {
         method: 'POST',
@@ -1934,7 +1842,7 @@
           'X-WP-Nonce': ajax_object.wp_rest_nonce
         }
       });
-      
+
       if(result.success) {
         showNotification(__$1('Password reset verification code has been sent to your email'), 'success');
         // 显示第二步表单
@@ -1954,29 +1862,29 @@
 
   async function handleForgotStep2Submit(e) {
     e.preventDefault();
-    
+
     const formData = new FormData(this);
     const email = document.getElementById('forgot-email').value; // 从前一步获取邮箱
     const code = formData.get('code');
     const newPassword = formData.get('new_password');
-    
+
     // 验证
     if (!email || !code || !newPassword) {
       showNotification(__$1('Please fill in all required fields'), 'error');
       return;
     }
-    
+
     if (newPassword.length < 6) {
       showNotification(__$1('Password must be at least 6 characters long'), 'error');
       return;
     }
-    
+
     // 显示加载状态
     const submitBtn = this.querySelector('button[type="submit"]');
     const originalText = submitBtn.textContent;
     submitBtn.textContent = __$1('Resetting...');
     submitBtn.disabled = true;
-    
+
     try {
       const result = await apiRequest('/accounts/reset-password', {
         method: 'POST',
@@ -1989,7 +1897,7 @@
           'X-WP-Nonce': ajax_object.wp_rest_nonce
         }
       });
-      
+
       if(result.success) {
         showNotification(__$1('Password reset successful, logging in automatically...'), 'success');
         // 重置密码成功后刷新页面以反映登录状态
@@ -2614,8 +2522,7 @@
   lazyLoad();
   single();
   darkModeInit();
-  headerMobile();
-  headerPc();
+  header();
   home.homeInit();
   login();
   comments();

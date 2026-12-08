@@ -644,6 +644,9 @@ msgstr "登录页安全防护"
 msgid "When enabled, users cannot register or reset passwords via wp-login.php."
 msgstr "启用后，用户将无法通过 wp-login.php 进行注册或重置密码。"
 
+msgid "Require Username"
+msgstr "注册需用户名"
+
 
 # 配置页面 - 邮箱设置
 ###############################################################################

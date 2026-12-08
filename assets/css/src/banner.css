@@ -5,7 +5,7 @@
 .banner {
   box-sizing: border-box;
   width: 100%;
-  min-height: 20vw;
+  min-height: 35vw;
   color: #f8f8f8;
   font-size: var(--vt-font-size-sm);
   position: relative;

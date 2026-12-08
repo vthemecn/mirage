@@ -10,6 +10,7 @@
 @import './common/dialog.css';
 @import './common/lazy-load.css';
 @import './common/form.css';
+@import './common/utilities.css';
 
 @import './home/home.css';
 @import './home/slider.css';
@@ -26,14 +27,14 @@
 @import './page.css';
 @import './comments.css';
 @import './header.css';
-@import './header-pc.css';
+@import './header-lg.css';
 @import './footer.css';
 @import './widget.css';
 @import './container.css';
 @import './banner.css';
 @import './ad.css';
 @import './dark.css';
-@import './login-dialog.css';
+@import './login.css';
 
 
 @import '../../lib/notyf/notyf.min.css';

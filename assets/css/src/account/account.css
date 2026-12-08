@@ -50,7 +50,7 @@
   top: 1px;
 }
 .vt-account-tab-item.active {
-  color: var(--vt-color-primary);
+  border: 1px solid var(--vt-color-default);
 }
 @media screen and (min-width:768px) {
   .vt-account-tab {

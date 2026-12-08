@@ -339,3 +339,16 @@ function vt_print_ajax_var() {
     echo '<script type="text/javascript">var ajax_object = ' . json_encode($ajax_data) . ';</script>';
 }
 add_action('wp_footer', 'vt_print_ajax_var');
+
+
+/**
+ * 生成唯一用户名
+ * 格式：user_xxxxxx
+ */
+function vt_generate_unique_username() {
+    do {
+        $candidate = 'user_' . wp_generate_password( 6, false );
+    } while ( username_exists( $candidate ) );
+
+    return $candidate;
+}

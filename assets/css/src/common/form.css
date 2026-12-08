@@ -42,6 +42,7 @@
   box-sizing: border-box;
   font-size: 14px;
   background-color: var(--vt-bg-color-card) !important;
+  height: 46px;
 }
 
 .field-text input,
@@ -52,9 +53,10 @@
 }
 
 .field-text :focus {
-  outline: 0;
-  box-shadow: 0 0 5px rgba(93, 162, 248, 0.5);
-  border-color: var(--vt-color-primary);
+  outline: none;
+  /* outline: 2px solid var(--vt-color-default); */
+  box-shadow: 0 0 0 4px rgba(209, 210, 211, 0.5);
+  border-color: var(--vt-color-default);
 }
 
 /* .field-text :invalid {
@@ -93,14 +95,23 @@ input:focus + .form-help {
 }
 
 
-@media only screen and (min-width: 900px) {
+@media only screen and (min-width: 768px) {
   .field {
     width: 100%;
   }
   .field .form-control{
     max-width: 500px;
   }
+  .field-text input[type="text"],
+  .field-text input[type="password"],
+  .field-text input[type="email"],
+  .field-text .form-help,
+  .field-text textarea
+  {
+    height: 38px;
+  }
+
+
+
+
 }
-
-
-

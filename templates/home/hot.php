@@ -73,10 +73,10 @@ if (!empty($hot_post_ids)) {
 
 <div class="main-container">
     <div class="hot-widget">
-        <div class="header">
+        <div class="hot-widget-header">
             <div class="title"><?php echo esc_html($config['hot_title']); ?></div>
         </div>
-        <div class="body">
+        <div class="hot-widget-body">
             <div class="hot-list">
                 <?php foreach($hot_posts as $post):?>
                     <a class="hot-item" href="<?php echo esc_url($post['link']); ?>" target="_blank">

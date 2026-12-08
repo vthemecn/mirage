@@ -9,7 +9,9 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * 自定义菜单
+ * 自定义菜单 Walker
+ *
+ * 仅当菜单项真实存在子菜单，且该子菜单在当前 depth 限制下会被输出时，才显示下拉箭头。
  */
 class MyMenu extends Walker_Nav_Menu
 {
@@ -20,22 +22,6 @@ class MyMenu extends Walker_Nav_Menu
         'id'     => 'db_id',
     );
 
-    // 菜单标题HTML白名单：仅允许 i / span
-    protected function get_title_kses_rules()
-    {
-        return [
-            'i'    => [
-                'class' => [],
-                'style' => [],
-            ],
-            'span' => [
-                'class' => [],
-                'style' => [],
-            ],
-        ];
-    }
-
-
     public function start_lvl(&$output, $depth = 0, $args = array())
     {
         $indent = str_repeat("\t", $depth);
@@ -44,74 +30,61 @@ class MyMenu extends Walker_Nav_Menu
 
     public function end_lvl(&$output, $depth = 0, $args = null)
     {
-        $t = "\t";
-        $n = "\n";
-        $indent  = str_repeat($t, $depth);
-        $output .= $indent . "</ul>{$n}";
+        $output .= str_repeat("\t", $depth) . "</ul>\n";
     }
-
 
     public function start_el(&$output, $data_object, $depth = 0, $args = null, $current_object_id = 0)
     {
         $menu_item = $data_object;
+        $indent    = ($depth) ? str_repeat("\t", $depth) : '';
 
-        $t = "\t";
-        $n = "\n";
-
-        $indent = ($depth) ? str_repeat($t, $depth) : '';
-
-        // li 标签类名
-        $classes = empty($menu_item->classes) ? array() : (array) $menu_item->classes;
-
-        // a 标签属性 + 白名单加固
-        $atts['href'] = !empty($menu_item->url) ? $menu_item->url : '';
-        $atts = apply_filters('nav_menu_link_attributes', $atts, $menu_item, $args, $depth);
-        $attributes = '';
-        $safe_attrs = ['href','target','rel','title','aria-label'];
-        foreach ($atts as $attr => $value) {
-            $attr_lower = strtolower($attr);
-            if ( ! in_array($attr_lower, $safe_attrs, true) ) {
-                continue;
-            }
-            if (is_scalar($value) && '' !== $value && false !== $value) {
-                $value       = ('href' === $attr_lower) ? esc_url($value) : esc_attr($value);
-                $attributes .= ' ' . $attr_lower . '="' . $value . '"';
-            }
-        }
-
+        // li 类名
+        $classes     = empty($menu_item->classes) ? array() : (array) $menu_item->classes;
         $class_names = implode(' ', apply_filters('nav_menu_css_class', array_filter($classes), $menu_item, $args, $depth));
         $class_names = $class_names ? ' class="' . esc_attr($class_names) . '"' : '';
-        $output .= $indent . '<li' . $class_names . '>';
 
+        // a 属性 + 白名单加固
+        $atts = apply_filters('nav_menu_link_attributes', array(
+            'href' => !empty($menu_item->url) ? $menu_item->url : '',
+        ), $menu_item, $args, $depth);
+
+        $safe_attrs = array('href', 'target', 'rel', 'title', 'aria-label', 'class');
+        $attributes = '';
+
+        foreach ($atts as $attr => $value) {
+            $attr = strtolower($attr);
+
+            if (in_array($attr, $safe_attrs, true) && is_scalar($value) && '' !== $value && false !== $value) {
+                $value      = ('href' === $attr) ? esc_url($value) : esc_attr($value);
+                $attributes .= ' ' . $attr . '="' . $value . '"';
+            }
+        }
+
+        // 标题：仅放行 i / span
         $title = apply_filters('the_title', $menu_item->title, $menu_item->ID);
-        // 白名单过滤，只放行 i / span
-        $title = wp_kses($title, $this->get_title_kses_rules());
+        $title = wp_kses($title, array(
+            'i'     => array('class' => array(), 'style' => array()),
+            'span'  => array('class' => array(), 'style' => array()),
+            'badge' => array('class' => array(), 'style' => array()),
+        ));
+
+        // 箭头：有子菜单 + 子菜单在当前 depth 下确实会渲染
+        $max_depth    = isset($args->depth) ? intval($args->depth) : 0;
+        $has_children = in_array('menu-item-has-children', $classes, true);
+        $show_arrow   = $has_children && (0 === $max_depth || ($depth + 1) < $max_depth);
 
         $item_output  = $args->before;
-
-        $item_output .= '<a' . $attributes . '>';
+        $item_output .= '<li' . $class_names . '><a' . $attributes . '>';
         $item_output .= $args->link_before . $title . $args->link_after;
-
-        if ( $this->has_children ) {
-            $item_output .= '<i class="fa-solid fa-chevron-down"></i></a>';
-        } else {
-            $item_output .= '</a>';
-        }
+        $item_output .= $show_arrow ? '<i class="fa-solid fa-chevron-down"></i></a>' : '</a>';
         $item_output .= $args->after;
 
-        $output .= apply_filters('walker_nav_menu_start_el', $item_output, $menu_item, $depth, $args);
+        $output .= $indent . apply_filters('walker_nav_menu_start_el', $item_output, $menu_item, $depth, $args);
     }
-
 
     public function end_el(&$output, $data_object, $depth = 0, $args = null)
     {
-        if (isset($args->item_spacing) && 'discard' === $args->item_spacing) {
-            $t = '';
-            $n = '';
-        } else {
-            $t = "\t";
-            $n = "\n";
-        }
+        $n = (isset($args->item_spacing) && 'discard' === $args->item_spacing) ? '' : "\n";
         $output .= "</li>{$n}";
     }
 
@@ -119,50 +92,39 @@ class MyMenu extends Walker_Nav_Menu
     {
         extract($args);
 
-        $fb_output = null;
+        $fb = $container ? '<' . $container : '';
 
+        if ($container && $container_id) {
+            $fb .= ' id="' . esc_attr($container_id) . '"';
+        }
+        if ($container && $container_class) {
+            $fb .= ' class="' . esc_attr($container_class) . '"';
+        }
         if ($container) {
-            $fb_output = '<' . $container;
-
-            if ($container_id) {
-                $fb_output .= ' id="' . esc_attr($container_id) . '"';
-            }
-
-            if ($container_class) {
-                $fb_output .= ' class="' . esc_attr($container_class) . '"';
-            }
-
-            $fb_output .= '>';
+            $fb .= '>';
         }
 
-        $fb_output .= '<ul';
-
+        $fb .= '<ul';
         if ($menu_id) {
-            $fb_output .= ' id="' . esc_attr($menu_id) . '"';
+            $fb .= ' id="' . esc_attr($menu_id) . '"';
         }
-
         if ($menu_class) {
-            $fb_output .= ' class="' . esc_attr($menu_class) . '"';
+            $fb .= ' class="' . esc_attr($menu_class) . '"';
         }
 
-        $fb_output .= '>';
-        $fb_output .= '<li class="menu-item"><a href="' . esc_url(admin_url('nav-menus.php')) . '">' . esc_html__('Add menu', 'vt') . '</a></li>';
-        $fb_output .= '</ul>';
+        $fb .= '><li class="menu-item"><a href="' . esc_url(admin_url('nav-menus.php')) . '">' . esc_html__('Add menu', 'vt') . '</a></li></ul>';
 
         if ($container) {
-            $fb_output .= '</' . $container . '>';
+            $fb .= '</' . $container . '>';
         }
 
-        echo wp_kses($fb_output, array(
-            'ul'   => array('id' => array(), 'class' => array()),
-            'li'   => array('class' => array()),
-            'a'    => array('href' => array(), 'class' => array(), 'target' => array(), 'rel' => array()),
-            'span' => array('class' => array()),
-            'i'    => array('class' => array()),
+        echo wp_kses($fb, array(
+            'ul' => array('id' => array(), 'class' => array()),
+            'li' => array('class' => array()),
+            'a'  => array('href' => array(), 'class' => array(), 'target' => array(), 'rel' => array()),
         ));
     }
 }
-
 
 /******************************************************************************
  * 侧边小工具使用的自定义菜单

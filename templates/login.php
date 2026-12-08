@@ -23,7 +23,13 @@ if (!defined('ABSPATH')) exit;
                 <div class="tab-content active" id="tab-login">
                     <form id="login-form">
                         <div class="login-form-group field-text">
-                            <label for="login-username"><?php _e('Username or Email', 'vt'); ?></label>
+                            <label for="login-username">
+                                <?php if( vt_get_config('require_username') ): ?>
+                                    <?php _e('Username or Email', 'vt'); ?>
+                                <?php else: ?>
+                                    <?php _e('Email', 'vt'); ?>
+                                <?php endif; ?>
+                            </label>
                             <input type="text" id="login-username" name="username" required>
                         </div>
                         <div class="login-form-group field-text">
@@ -31,7 +37,7 @@ if (!defined('ABSPATH')) exit;
                             <input type="password" id="login-password" name="password" required>
                         </div>
                         <div class="login-form-group field-button">
-                            <button type="submit" class="btn primary"><?php _e('Login', 'vt'); ?></button>
+                            <button type="submit" class="btn btn-default"><?php _e('Login', 'vt'); ?></button>
                         </div>
                     </form>
                     <div class="login-more">
@@ -54,10 +60,13 @@ if (!defined('ABSPATH')) exit;
                 <!-- 注册表单 -->
                 <div class="tab-content" id="tab-register">
                     <form id="register-form">
+                        <?php if( vt_get_config('require_username') ):?>
                         <div class="login-form-group field-text">
                             <label for="register-username"><?php _e('Username', 'vt'); ?></label>
                             <input type="text" id="register-username" name="username" required>
                         </div>
+                        <?php endif; ?>
+
                         <div class="login-form-group field-text">
                             <label for="register-email"><?php _e('Email', 'vt'); ?></label>
                             <input type="email" id="register-email" name="email" required>
@@ -74,7 +83,7 @@ if (!defined('ABSPATH')) exit;
                             </div>
                         </div>
                         <div class="login-form-group field-button">
-                            <button type="submit" class="btn primary"><?php _e('Register', 'vt'); ?></button>
+                            <button type="submit" class="btn btn-default"><?php _e('Register', 'vt'); ?></button>
                         </div>
                     </form>
                     <div class="login-more">
@@ -102,7 +111,7 @@ if (!defined('ABSPATH')) exit;
                             <input type="email" id="forgot-email" name="email" required>
                         </div>
                         <div class="login-form-group field-button">
-                            <button type="submit" class="btn primary"><?php _e('Send Verification Code', 'vt'); ?></button>
+                            <button type="submit" class="btn btn-default"><?php _e('Send Verification Code', 'vt'); ?></button>
                         </div>
                     </form>
                     
@@ -116,7 +125,7 @@ if (!defined('ABSPATH')) exit;
                             <input type="password" id="forgot-new-password" name="new_password" placeholder="<?php _e('Please enter new password', 'vt'); ?>" required>
                         </div>
                         <div class="login-form-group field-button">
-                            <button type="submit" class="btn primary"><?php _e('Reset Password', 'vt'); ?></button>
+                            <button type="submit" class="btn btn-default"><?php _e('Reset Password', 'vt'); ?></button>
                         </div>
                     </form>
                     
