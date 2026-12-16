@@ -2,6 +2,15 @@
  * last
  */
 
-.last .media-list .vt-card-badget.sticky{
-    display: block !important;
+.last .media-list .vt-card-badget.sticky {
+  display: block !important;
 }
+
+@media screen and (min-width:768px) {
+  .last.full-width .main-widget {
+    width: 100% !important;
+  }
+}
+
+
+

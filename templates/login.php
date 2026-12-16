@@ -37,7 +37,7 @@ if (!defined('ABSPATH')) exit;
                             <input type="password" id="login-password" name="password" required>
                         </div>
                         <div class="login-form-group field-button">
-                            <button type="submit" class="btn btn-default"><?php _e('Login', 'vt'); ?></button>
+                            <button type="submit" class="btn btn-primary"><?php _e('Login', 'vt'); ?></button>
                         </div>
                     </form>
                     <div class="login-more">
@@ -83,7 +83,7 @@ if (!defined('ABSPATH')) exit;
                             </div>
                         </div>
                         <div class="login-form-group field-button">
-                            <button type="submit" class="btn btn-default"><?php _e('Register', 'vt'); ?></button>
+                            <button type="submit" class="btn btn-primary"><?php _e('Register', 'vt'); ?></button>
                         </div>
                     </form>
                     <div class="login-more">
@@ -111,7 +111,7 @@ if (!defined('ABSPATH')) exit;
                             <input type="email" id="forgot-email" name="email" required>
                         </div>
                         <div class="login-form-group field-button">
-                            <button type="submit" class="btn btn-default"><?php _e('Send Verification Code', 'vt'); ?></button>
+                            <button type="submit" class="btn btn-primary"><?php _e('Send Verification Code', 'vt'); ?></button>
                         </div>
                     </form>
                     
@@ -125,7 +125,7 @@ if (!defined('ABSPATH')) exit;
                             <input type="password" id="forgot-new-password" name="new_password" placeholder="<?php _e('Please enter new password', 'vt'); ?>" required>
                         </div>
                         <div class="login-form-group field-button">
-                            <button type="submit" class="btn btn-default"><?php _e('Reset Password', 'vt'); ?></button>
+                            <button type="submit" class="btn btn-primary"><?php _e('Reset Password', 'vt'); ?></button>
                         </div>
                     </form>
                     

@@ -2,8 +2,6 @@
  * 主题版本检查
  */
 function infoInit(){
-  console.error('sssss');
-
   var logoLink = document.querySelector('a[copyright]');
   if(!logoLink) return;
 

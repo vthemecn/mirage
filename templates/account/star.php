@@ -90,7 +90,7 @@ $max_num_pages = ceil($counter / $pageSize);
             <?php endforeach; ?>
 
             <?php if($list && $max_num_pages > 1): ?>
-            <div class="vt-captain-pagination pagination-container">
+            <div class="vt-pagination pagination-container">
                 <?php
                 // 修正：当前参数是 page 不是 paged
                 $base = remove_query_arg('page');

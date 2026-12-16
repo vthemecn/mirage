@@ -9,7 +9,7 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * 多语言人性化时间格式化函数（WordPress 版本）
+ * 多语言人性化时间格式化函数
  * 默认语言：英文
  */
 function formatHumanTime($time, $lang = '') {
@@ -43,7 +43,7 @@ function formatHumanTime($time, $lang = '') {
         return $invalidTexts[$langKey] ?? 'Invalid time';
     }
     
-    $diff =  current_time('timestamp') - $timestamp;
+    $diff = current_time('timestamp') - $timestamp;
     
     // 未来时间
     if ($diff < 0) {
@@ -51,7 +51,6 @@ function formatHumanTime($time, $lang = '') {
     }
     
     // 多语言配置 [分钟，小时，天，后缀，刚刚]
-    // 注意：单位本身不包含"前/ago"，后缀统一添加
     $units = [
         'zh'    => ['分钟', '小时', '天', '前', '刚刚'],
         'zh-tw' => ['分鐘', '小時', '天', '前', '剛剛'],
@@ -80,11 +79,19 @@ function formatHumanTime($time, $lang = '') {
         $plural = ($langKey === 'en' && $val > 1) ? 's' : '';
         return $val . $u[2] . $plural . $u[3];
     }
-    if ($diff < 31536000) {
+    
+    // ===== 修改部分开始 =====
+    // 今年：显示 月-日
+    // 去年及更早：显示 年-月-日
+    $currentYear = date('Y', current_time('timestamp'));
+    $targetYear  = date('Y', $timestamp);
+    
+    if ($targetYear === $currentYear) {
         return date('m-d', $timestamp);
     }
     
     return date('Y-m-d', $timestamp);
+    // ===== 修改部分结束 =====
 }
 
 

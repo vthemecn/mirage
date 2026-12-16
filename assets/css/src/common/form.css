@@ -54,9 +54,9 @@
 
 .field-text :focus {
   outline: none;
-  /* outline: 2px solid var(--vt-color-default); */
+  /* outline: 2px solid var(--vt-color-primary); */
   box-shadow: 0 0 0 4px rgba(209, 210, 211, 0.5);
-  border-color: var(--vt-color-default);
+  border-color: var(--vt-color-primary);
 }
 
 /* .field-text :invalid {

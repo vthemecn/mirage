@@ -2,26 +2,25 @@
  * Captain 专用分页样式
  */
 
-.vt-captain-pagination {
-	padding: 20px 0;
+.vt-pagination {
+	padding: 20px 0 0 0;
 }
 
 /* 容器：去除默认列表样式 */
-.vt-captain-pagination .page-numbers {
+.vt-pagination .page-numbers {
 	list-style: none;
 	padding: 0;
 	margin: 0;
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
-	/* 抵消子项 margin，避免整体偏移 */
 	margin-left: -6px;
 	margin-right: -6px;
 }
 
 /* 所有分页项（链接和当前页） */
-.vt-captain-pagination .page-numbers a,
-.vt-captain-pagination .page-numbers span {
+.vt-pagination .page-numbers a,
+.vt-pagination .page-numbers span {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -39,36 +38,33 @@
 	transition: all 0.2s ease;
 	box-sizing: border-box;
 	box-shadow: var(--vt-box-shadow);
+	cursor: pointer;
 }
 
 /* 当前页（高亮） */
-.vt-captain-pagination .page-numbers .current {
+.vt-pagination .page-numbers .current {
 	color: #fff;
-	background: var(--vt-color-default);
-	border-color: var(--vt-color-default);
-	cursor: default;
-}
-.dark-mode .vt-captain-pagination .page-numbers .current {
-	/* color: #; */
-	background: var(--vt-bg-color-grey);
+	background: var(--vt-color-primary);
+	border-color: var(--vt-color-primary);
+	cursor: pointer;
 }
 
 /* 悬停效果（仅链接） */
-.vt-captain-pagination .page-numbers a:hover {
+/* .vt-pagination .page-numbers a:hover {
 	color: var(--vt-text-color-inverse);
-	background: var(--vt-color-default);
-	border-color: var(--vt-color-default);
-}
+	background: var(--vt-color-primary);
+	border-color: var(--vt-color-primary);
+} */
 
 /* 上一页 / 下一页 文字按钮 */
-.vt-captain-pagination .page-numbers .prev,
-.vt-captain-pagination .page-numbers .next {
+.vt-pagination .page-numbers .prev,
+.vt-pagination .page-numbers .next {
 	min-width: auto;
 	padding: 0 12px;
 }
 
 /* 禁用状态（例如第一页时“上一页”不可点） */
-.vt-captain-pagination .page-numbers .disabled {
+.vt-pagination .page-numbers .disabled {
 	opacity: 0.5;
 	pointer-events: none;
 	color: var(--vt-text-color-grey) !important;
@@ -79,8 +75,8 @@
 /* 响应式：小屏缩小字体 */
 @media (max-width: 768px) {
 
-	.vt-captain-pagination .page-numbers a,
-	.vt-captain-pagination .page-numbers span {
+	.vt-pagination .page-numbers a,
+	.vt-pagination .page-numbers span {
 		min-width: 32px;
 		height: 32px;
 		font-size: var(--vt-font-size-sm);
@@ -88,3 +84,20 @@
 		margin: 5px;
 	}
 }
+
+
+/*****************************************************************************/
+
+
+/**
+ * 暗黑模式
+ */
+.dark-mode .vt-pagination .page-numbers .current {
+	background: var(--vt-bg-color-grey);
+}
+
+/* .vt-pagination .page-numbers a:hover {
+	color: #fff;
+	background: var(--vt-bg-color-grey);
+} */
+

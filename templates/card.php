@@ -19,7 +19,7 @@ $like_counter = $res['num'];
             $has_thumbnail = has_post_thumbnail(); 
             if ($has_thumbnail) : 
                 $thumbnail_id = get_post_thumbnail_id();
-                $thumbnail_size = !empty($post->vt_image_size) ? $post->vt_image_size : 'medium';
+                $thumbnail_size = !empty($post->vt_image_size) ? $post->vt_image_size : 'medium_large';
                 $thumbnail_url = wp_get_attachment_image_src($thumbnail_id, $thumbnail_size)[0];
                 $placeholder_url = THEME_URL . '/assets/images/placeholder.svg';
                 ?>
@@ -45,9 +45,14 @@ $like_counter = $res['num'];
             </a>
         </h3>
 
-        <div class="vt-card-excerpt">
-            <?php echo vt_clean_the_excerpt(get_the_excerpt()); ?>
-        </div>
+        <?php
+        $excerpt = vt_clean_the_excerpt(get_the_excerpt());
+        ?>
+        <?php if( $excerpt ):?>
+            <div class="vt-card-excerpt">
+                <?php echo $excerpt ?>
+            </div>
+        <?php endif; ?>
 
         <div class="vt-card-meta no-scrollbar">
             <?php

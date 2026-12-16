@@ -4,7 +4,7 @@
 .vt-account-banner {
   width: 100%;
   height: 20vw;
-  background: linear-gradient(90deg, #dcd6f7 0%, #a6b1e1 50%, #b8e0d2 100%);
+  background: var(--vt-bg-color-grey);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -12,7 +12,7 @@
 .vt-account-banner .title {
   font-size: 22px;
   font-weight: 600;
-  color: var(--vt-text-color-inverse);
+  color: var(--vt-text-color);
 }
 @media screen and (min-width:768px) {
   .vt-account-banner {
@@ -50,7 +50,7 @@
   top: 1px;
 }
 .vt-account-tab-item.active {
-  border: 1px solid var(--vt-color-default);
+  border: 1px solid var(--vt-color-primary);
 }
 @media screen and (min-width:768px) {
   .vt-account-tab {
@@ -160,6 +160,32 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: var(--vt-border-radius);
+}
+
+.avatar-upload-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.avatar-upload-overlay span {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.avatar-upload-container:hover .avatar-upload-overlay {
+  display: flex;
 }
 
 .hero-user-info {

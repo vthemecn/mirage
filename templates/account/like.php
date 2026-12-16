@@ -101,7 +101,7 @@ $max_num_pages = ceil($counter / $pageSize);
 
 
             <?php if($list && $max_num_pages > 1): ?>
-            <div class="vt-captain-pagination pagination-container">
+            <div class="vt-pagination pagination-container">
                 <?php
                 // 构造查询参数格式的 base URL
                 $base = remove_query_arg('paged');

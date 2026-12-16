@@ -30,11 +30,6 @@
   padding: 0 8px;
 }
 
-.btn.btn-default {
-  background-color: var(--vt-text-color);
-  color: var(--vt-text-color-inverse);
-}
-
 .btn.btn-primary {
   background-color: var(--vt-color-primary);
   color: var(--vt-text-color-inverse);
@@ -53,11 +48,6 @@
 .btn.btn-error {
   background-color: var(--vt-color-danger);
   color: var(--vt-text-color-inverse);
-}
-
-.btn.btn-default-sec {
-  border: 1px solid var(--vt-text-color);
-  color: var(--vt-text-color);
 }
 
 .btn.btn-primary-sec {

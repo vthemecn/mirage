@@ -100,7 +100,7 @@ $comment_count = get_comments_number();
     </div>
 	<?php  评论分页码 */ ?>
 
-	<div class="vt-captain-pagination comment-nav-widget">
+	<div class="vt-pagination comment-nav-widget">
         <?php the_comments_pagination( array(
 			'type' => 'list',
 			'prev_text' => '<i class="fas fa-chevron-left"></i>',

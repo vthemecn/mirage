@@ -486,9 +486,6 @@ msgstr ""
 msgid "Notices"
 msgstr ""
 
-msgid "Hot topics"
-msgstr ""
-
 msgid "Latest"
 msgstr ""
 
@@ -503,16 +500,6 @@ msgid "Slider Effects"
 msgstr ""
 
 msgid "Slide list"
-msgstr ""
-
-
-# 配置页面 - 首页设置 - 热门文章
-###############################################################################
-
-msgid "Article ID list"
-msgstr ""
-
-msgid "Enter IDs separated by commas (e.g., 1087, 1090)."
 msgstr ""
 
 

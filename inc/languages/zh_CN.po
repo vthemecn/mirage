@@ -484,9 +484,6 @@ msgstr "幻灯片"
 msgid "Notices"
 msgstr "通知公告"
 
-msgid "Hot topics"
-msgstr "热门文章"
-
 msgid "Latest"
 msgstr "最新文章"
 
@@ -502,16 +499,6 @@ msgstr "切换效果"
 
 msgid "Slide list"
 msgstr "幻灯片列表"
-
-
-# 配置页面 - 首页设置 - 热门文章
-###############################################################################
-
-msgid "Article ID list"
-msgstr "文章ID列表"
-
-msgid "Enter IDs separated by commas (e.g., 1087, 1090)."
-msgstr "输入逗号分隔的ID（如：1087, 1090）。"
 
 
 # 配置页面 - 首页设置 - 文章列表
@@ -545,6 +532,9 @@ msgstr "电话号码"
 
 msgid "header image"
 msgstr "顶部图片"
+
+msgid "Sign up button"
+msgstr "注册按钮"
 
 
 # 配置页面 - 底部设置

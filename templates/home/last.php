@@ -18,7 +18,7 @@ if($vt_list_type > 0){
 }
 ?>
 
-<div class="main-container last" class="<?php echo esc_attr($full_width_class); ?>">
+<div class="main-container last <?php echo esc_attr($full_width_class); ?>">
     <div class="main-widget">        
         <?= vt_theme_ad('ad_header'); ?>
 
@@ -40,78 +40,76 @@ if($vt_list_type > 0){
         ?>
 
 
-
-        <div class="main-widget">
-            <div class="media-list <?php echo esc_attr($vt_list_type_class); ?>">
-                <?php
-                global $wpdb;
-                
-                // 构建分类条件
-                $cat_where = '';
-                if( $posts_ids ){
-                    $cat_ids = implode(',', array_map('intval', $posts_ids));
-                    $cat_where .= " AND p.ID IN (
-                        SELECT object_id FROM {$wpdb->term_relationships} tr
-                        INNER JOIN {$wpdb->term_taxonomy} tt ON tr.term_taxonomy_id = tt.term_taxonomy_id
-                        WHERE tt.term_id IN ($cat_ids)
-                    )";
-                }
-                
-                if( $posts_not_in_ids ){
-                    $not_cat_ids = implode(',', array_map('intval', $posts_not_in_ids));
-                    $cat_where .= " AND p.ID NOT IN (
-                        SELECT object_id FROM {$wpdb->term_relationships} tr
-                        INNER JOIN {$wpdb->term_taxonomy} tt ON tr.term_taxonomy_id = tt.term_taxonomy_id
-                        WHERE tt.term_id IN ($not_cat_ids)
-                    )";
-                }
-                
-                // 使用自定义 SQL 确保置顶文章优先
-                $sql = "
-                    SELECT * FROM (
-                        -- 置顶文章查询
-                        (SELECT p.*, 1 as is_sticky_priority
-                        FROM {$wpdb->posts} p
-                        WHERE p.post_status = 'publish' 
-                        AND p.post_type = 'post'
-                        AND p.ID IN ($sticky_ids)
-                        $cat_where
-                        ORDER BY p.post_date DESC)
-                        
-                        UNION ALL
-                        
-                        -- 普通文章查询
-                        (SELECT p.*, 0 as is_sticky_priority
-                        FROM {$wpdb->posts} p
-                        WHERE p.post_status = 'publish' 
-                        AND p.post_type = 'post'
-                        AND p.ID NOT IN ($sticky_ids)
-                        $cat_where
-                        ORDER BY p.post_date DESC)
-                    ) as combined_results
-                    ORDER BY is_sticky_priority DESC, post_date DESC
-                    LIMIT %d, %d
-                ";
-                $posts = $wpdb->get_results($wpdb->prepare($sql, $offset, $posts_per_page));
-                ?>
-                
-                <?php if ( !empty($posts) ) : ?>
-                    <?php 
-                    foreach ($posts as $post) {
-                        setup_postdata($post);
-                        get_template_part( 'templates/card' );
-                    }
-                    wp_reset_postdata();
-                    ?>
-                <?php else: ?>
-                    <div class="no-content">
-                        <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/empty.png'); ?>" alt="">
-                        <p><?php echo esc_html(__('No Content','vt')); ?></p>
-                    </div>
-                <?php endif; ?>  
-            </div>
+        <div class="media-list <?php echo esc_attr($vt_list_type_class); ?>">
+            <?php
+            global $wpdb;
             
+            // 构建分类条件
+            $cat_where = '';
+            if( $posts_ids ){
+                $cat_ids = implode(',', array_map('intval', $posts_ids));
+                $cat_where .= " AND p.ID IN (
+                    SELECT object_id FROM {$wpdb->term_relationships} tr
+                    INNER JOIN {$wpdb->term_taxonomy} tt ON tr.term_taxonomy_id = tt.term_taxonomy_id
+                    WHERE tt.term_id IN ($cat_ids)
+                )";
+            }
+            
+            if( $posts_not_in_ids ){
+                $not_cat_ids = implode(',', array_map('intval', $posts_not_in_ids));
+                $cat_where .= " AND p.ID NOT IN (
+                    SELECT object_id FROM {$wpdb->term_relationships} tr
+                    INNER JOIN {$wpdb->term_taxonomy} tt ON tr.term_taxonomy_id = tt.term_taxonomy_id
+                    WHERE tt.term_id IN ($not_cat_ids)
+                )";
+            }
+            
+            // 使用自定义 SQL 确保置顶文章优先
+            $sql = "
+                SELECT * FROM (
+                    -- 置顶文章查询
+                    (SELECT p.*, 1 as is_sticky_priority
+                    FROM {$wpdb->posts} p
+                    WHERE p.post_status = 'publish' 
+                    AND p.post_type = 'post'
+                    AND p.ID IN ($sticky_ids)
+                    $cat_where
+                    ORDER BY p.post_date DESC)
+                    
+                    UNION ALL
+                    
+                    -- 普通文章查询
+                    (SELECT p.*, 0 as is_sticky_priority
+                    FROM {$wpdb->posts} p
+                    WHERE p.post_status = 'publish' 
+                    AND p.post_type = 'post'
+                    AND p.ID NOT IN ($sticky_ids)
+                    $cat_where
+                    ORDER BY p.post_date DESC)
+                ) as combined_results
+                ORDER BY is_sticky_priority DESC, post_date DESC
+                LIMIT %d, %d
+            ";
+            $posts = $wpdb->get_results($wpdb->prepare($sql, $offset, $posts_per_page));
+            ?>
+            
+            <?php if ( !empty($posts) ) : ?>
+                <?php 
+                foreach ($posts as $post) {
+                    setup_postdata($post);
+                    get_template_part( 'templates/card' );
+                }
+                wp_reset_postdata();
+                ?>
+            <?php else: ?>
+                <div class="no-content">
+                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/empty.png'); ?>" alt="">
+                    <p><?php echo esc_html(__('No Content','vt')); ?></p>
+                </div>
+            <?php endif; ?>  
         </div>
+        
+    
 
         <?php
         // 分页逻辑需要重新计算（因为使用了自定义查询）
@@ -146,12 +144,12 @@ if($vt_list_type > 0){
             'prev_text' => '<i class="fas fa-chevron-left"></i>',
             'next_text' => '<i class="fas fa-chevron-right"></i>',
             'type'      => 'list',
-            'end_size'  => 2,
+            'end_size'  => 0,
             'mid_size'  => 2,
         ]);
         ?>
 
-        <div class="vt-captain-pagination pagination-container">
+        <div class="vt-pagination pagination-container">
             <?php echo $pagination ?>
         </div>
 

@@ -115,7 +115,6 @@
 
 .vt-card-meta {
   margin-bottom: 10px;
-  margin-top: auto;
   font-size: 14px;
   color: var(--vt-text-color-grey);
   display: flex;
@@ -135,17 +134,9 @@
   transition: all 0.2s ease;
 }
 
-.vt-card-tag:first-child{ background-color:rgba(41, 151, 247, 0.1); color: rgb(41, 151, 247); }
-.vt-card-tag:nth-child(2){ background-color:rgb(255, 160, 0, 0.1); color: rgb(255, 160, 0); }
-.vt-card-tag:nth-child(3){ background-color:rgba(18, 185, 40, 0.1); color: rgb(24, 165, 42); }
-.vt-card-tag:nth-child(4){ background-color:rgba(213, 72, 245, 0.1); color: rgb(228, 52, 225); }
-.vt-card-tag:nth-child(5){ background-color:rgba(255, 84, 115, 0.1); color: rgb(255, 84, 115); }
-
 .vt-card-tag:hover {
-  /* background-color: var(--vt-color-primary);
-  color: var(--vt-text-color-inverse);
-  text-decoration: none; */
-  filter: brightness(120%);
+  background-color: var(--vt-bg-color-grey) !important;
+  color: var(--vt-text-color-grey) !important;
 }
 
 .vt-card-excerpt {

@@ -30,10 +30,7 @@ $top_items = vt_get_config('top_items', []);
                         $target = (isset($v['target']) && $v['target']) ? 'target="_blank"' : '';    
                         ?>
                         <a class="swiper-slide" href="<?php echo esc_url(isset($v['link']) ? $v['link'] : '') ?>" <?php echo esc_attr($target) ?> >
-                            <img src="<?php echo esc_url($v['image']) ?>" alt="">
-                            <?php if (!empty($v['title'])) : ?>
-                                <div class="slider-title"><?php echo esc_html($v['title']); ?></div>
-                            <?php endif; ?>
+                            <img src="<?php echo esc_url($v['image']) ?>">
                         </a>
                     <?php endforeach ?>
                 <?php endif ?>
@@ -51,8 +48,7 @@ $top_items = vt_get_config('top_items', []);
                     $target = (isset($v['target']) && $v['target']) ? 'target="_blank"' : '';    
                     ?>
                     <a class="item" href="<?php echo esc_url(isset($v['link']) ? $v['link'] : '') ?>" <?php echo esc_attr($target) ?> >
-                        <img src="<?php echo esc_url($v['image']) ?>" alt="">
-                        <div class="title"><?php echo esc_html($v['title']) ?></div>
+                        <img src="<?php echo esc_url($v['image']) ?>">
                     </a>
                 <?php endforeach ?>
             <?php endif ?>

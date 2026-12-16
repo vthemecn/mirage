@@ -87,7 +87,6 @@ function vt_init_theme_modules() {
     $default_modules = array(
         'slider'   => __('Sliders', 'vt'),
         'notices'  => __('Notices', 'vt'),
-        'hot'      => __('Hot topics', 'vt'),
         'last'     => __('Latest', 'vt'),
         'links'    => __('Links', 'vt'),
     );

@@ -111,7 +111,7 @@ if($term_meta_thumbnail){
         ]);
         ?>
 
-        <div class="vt-captain-pagination pagination-container">
+        <div class="vt-pagination pagination-container">
             <?php echo $pagination; ?>
         </div>
         

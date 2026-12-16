@@ -17,7 +17,7 @@ if( class_exists( 'CSF' ) ) {
     CSF::createOptions( $prefix, array(
         'menu_title' => __('Mirage settings','vt'),
         'menu_slug'  => 'mirage',
-        'menu_position' => '81',
+        'menu_position' => '61',
         'framework_title' => __('Mirage settings','vt'),
         'footer_text' => '',
         'theme' => 'light',
@@ -150,7 +150,6 @@ CSF::createSection($prefix, array(
                 'enabled'  => array(
                     'slider'   => __('Sliders','vt'),
                     'notices'  => __('Notices','vt'),
-                    'hot'      => __('Hot topics','vt'),
                     'last'     => __('Latest','vt'),
                     'links'    => __('Links','vt')
                 ),
@@ -200,11 +199,6 @@ CSF::createSection($prefix, array(
             'title'      => __('Slide list','vt'),
             'fields'     => array(
                 array(
-                    'id'      => 'title',
-                    'type'    => 'text',
-                    'title'   => __('Title','vt')
-                ),
-                array(
                     'id'          => 'image',
                     'type'        => 'upload',
                     'title'       => __('Upload','vt'),
@@ -226,15 +220,12 @@ CSF::createSection($prefix, array(
             ),
             'default' => array(
                             array(
-                                'title' => __('Hello Mirage','vt'),
                                 'image' => get_template_directory_uri() . '/assets/images/slider1.jpg'
                             ),
                             array(
-                                'title' => __('Hello Mirage','vt'),
                                 'image' => get_template_directory_uri() . '/assets/images/slider2.jpg'
                             ),
                             array(
-                                'title' => __('Hello Mirage','vt'),
                                 'image' => get_template_directory_uri() . '/assets/images/slider3.jpg'
                             ),
                         )
@@ -245,11 +236,6 @@ CSF::createSection($prefix, array(
             'title'      => __('Recommendation','vt'),
             'fields'     => array(
                 array(
-                    'id'      => 'title',
-                    'type'    => 'text',
-                    'title'   => __('Title','vt')
-                ),
-                array(
                     'id'          => 'image',
                     'type'        => 'upload',
                     'title'       => __('Upload','vt'),
@@ -271,12 +257,10 @@ CSF::createSection($prefix, array(
             ),
             'default' => array(
                             array(
-                                'title' => __('Hello Mirage','vt'),
-                                'image' => get_template_directory_uri() . '/assets/images/hot.jpg'
+                                'image' => THEME_URL . '/assets/images/hot.jpg'
                             ),
                             array(
-                                'title' => __('Hello Mirage','vt'),
-                                'image' => get_template_directory_uri() . '/assets/images/hot.jpg'
+                                'image' => THEME_URL . '/assets/images/hot.jpg'
                             )
                         )
         )
@@ -331,39 +315,6 @@ CSF::createSection($prefix, array(
                             ),
                         )
         )
-    )
-));
-
-
-/**
- * 首页设置 - 热门文章
- */
-CSF::createSection($prefix, array(
-    'parent'      => 'home_fields',
-    'title'       => __('Hot topics','vt'),
-    'description' => '',
-    'fields'      => array(
-        array(
-            'id'      => 'hot_title',
-            'type'    => 'text',
-            'title'   => __('Title','vt'),
-            'default' => __('Hot topics','vt'),
-        ),
-        array(
-            'id'      => 'hot_cat_id',
-            'type'    => 'select',
-            'title'   => __('Category','vt'),
-            'chosen'      => true,
-            'multiple'    => true,
-            'options'     => 'categories'
-        ),
-        array(
-            'id'         => 'hot_post_ids',
-            'type'       => 'text',
-            'title'      => __('Article ID list','vt'),
-            'desc'       => __('Enter IDs separated by commas (e.g., 1087, 1090).','vt'),
-            'default'    => '',
-        ),
     )
 ));
 
@@ -487,6 +438,13 @@ CSF::createSection( $prefix, array(
             'id'      => 'sticky_header',
             'type'    => 'checkbox',
             'title'   => __('Sticky Header','vt'),
+            'label'   => __('On','vt'),
+            'default' => false
+        ),
+        array(
+            'id'      => 'signup_button',
+            'type'    => 'checkbox',
+            'title'   => __('Sign up button','vt'),
             'label'   => __('On','vt'),
             'default' => false
         )

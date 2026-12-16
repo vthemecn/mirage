@@ -62,7 +62,7 @@ $banner_image = THEME_URL . '/assets/images/banner.jpg';
         ]);
         ?>
 
-        <div class="vt-captain-pagination pagination-container">
+        <div class="vt-pagination pagination-container">
             <?php echo $pagination ?>
         </div>
     </div>

@@ -138,8 +138,10 @@ $current_user = wp_get_current_user();
 
                 <?php if ( get_option('users_can_register') && !$current_user->ID ): ?>
                     <div class="vt-menu-auth-action">
-                        <div class="btn btn-default-sec signin open-login-dialog">登录</div>
-                        <div class="btn btn-default signup open-login-dialog" data-tab='signup'>注册</div>
+                        <div class="btn btn-primary-sec signin open-login-dialog">登录</div>
+                        <?php if( vt_get_config('signup_button') != false ): ?>
+                            <div class="btn btn-primary signup open-login-dialog" data-tab='signup'>注册</div>
+                        <?php endif; ?>
                     </div>
                 <?php endif; ?>
                 
@@ -197,7 +199,7 @@ $current_user = wp_get_current_user();
                         <input type="text" name="s" value="" placeholder="<?php echo esc_attr(__('Search','vt')); ?>...">
                     </div>
                     <div class="field field-button">
-                        <button type="submit" class="btn btn-default"><?php echo esc_html(__('Search','vt')); ?></button>
+                        <button type="submit" class="btn btn-primary"><?php echo esc_html(__('Search','vt')); ?></button>
                     </div>
                 </form>
             </div>

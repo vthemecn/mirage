@@ -108,7 +108,7 @@ if($query_posts->posts){
         ]);
         ?>
 
-        <div class="vt-captain-pagination pagination-container">
+        <div class="vt-pagination pagination-container">
             <?php echo $pagination ?>
         </div>
     </div>
