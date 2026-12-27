@@ -15,7 +15,7 @@ $dark_mode_config = vt_init_dark_mode();
 $is_dark_mode = $dark_mode_config['is_dark_mode'];
 $dark_mode_class = $dark_mode_config['dark_mode_class'];
 
-$sticky_header = vt_get_config('sticky_header', false) ? 'sticky-header' : '';
+$header_style = vt_get_config('header_style', 'none');
 
 $current_user = wp_get_current_user();
 ?>
@@ -40,7 +40,7 @@ $current_user = wp_get_current_user();
 
 
 <body class="<?php echo esc_attr($dark_mode_class); ?>" 
-    <?php echo esc_attr($sticky_header); ?>>
+    <?php echo esc_attr($header_style); ?>>
     
     <?php wp_body_open(); ?>
 

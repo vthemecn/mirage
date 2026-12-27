@@ -7,12 +7,14 @@ if (!defined('ABSPATH')) exit;
 :root {
     --vt-color-primary: <?= vt_get_config('basic_style', '') ?> !important;
 }
+
 body:before {
     position: fixed;
     <?php if(vt_get_config('background_image', '')): ?>
     background-image:url(<?php echo vt_get_config('background_image', '')?>);
     <?php endif; ?>
 }
+
 .dark-mode-switch{
     position: relative;
     <?php
@@ -26,3 +28,4 @@ body:before {
     ?>
 }
 </style>
+

@@ -434,12 +434,20 @@ CSF::createSection( $prefix, array(
             'label'   => __('On','vt'),
             'default' => false
         ),
+        // array(
+        //     'id'      => 'sticky_header',
+        //     'type'    => 'checkbox',
+        //     'title'   => __('Sticky Header','vt'),
+        //     'label'   => __('On','vt'),
+        //     'default' => false
+        // ),
         array(
-            'id'      => 'sticky_header',
-            'type'    => 'checkbox',
-            'title'   => __('Sticky Header','vt'),
-            'label'   => __('On','vt'),
-            'default' => false
+            'id'      => 'header_style',
+            'type'    => 'radio',
+            'title'   => __('Header style','vt'),
+            'options'    => array('none' => 'None', 'sticky' => 'Sticky', 'fixed' => 'Fixed'),
+            'default' => 'none',
+            'inline' => true
         ),
         array(
             'id'      => 'signup_button',

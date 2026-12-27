@@ -27,9 +27,6 @@ darkModeInit();
 import header from "./header";
 header();
 
-// import headerPc from "./header-pc";
-// headerPc();
-
 import home from './home';
 home.homeInit();
 

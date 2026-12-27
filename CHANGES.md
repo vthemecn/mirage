@@ -7,6 +7,12 @@
 - 增加独立的 /login 的页面
 
 
+### 4.2.0
+- feat 通过 matchMedia 区分桌面端和移动端，修改菜单下拉触发条件
+- feat 新增 header 样式 None Sticky Fixed
+- feat 新增鼠标滑过用户下拉菜单弹出
+- feat 新增搜索对话框大屏显示布局
+
 ### 4.1.0
 - fix 修改多处bug
 - fix 优化暗黑模式样式

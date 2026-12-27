@@ -518,8 +518,8 @@ msgstr "自动加载次数"
 
 # 配置页面 - 顶部设置
 ###############################################################################
-msgid "Sticky Header"
-msgstr "固定顶部导航"
+msgid "Header style"
+msgstr "顶部样式"
 
 msgid "header slogan"
 msgstr "顶部副标题"
